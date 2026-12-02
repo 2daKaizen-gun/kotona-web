@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import PhraseDictionary from "@/components/PhraseDictionary";
 
@@ -16,7 +17,10 @@ export default function PhrasesPage() {
         </p>
       </header>
 
-      <PhraseDictionary />
+      {/* 필터를 주소에서 읽으므로 미리 렌더할 수 없다. 이 부분만 브라우저에서 그린다. */}
+      <Suspense fallback={<p className="text-sm opacity-50">불러오는 중…</p>}>
+        <PhraseDictionary />
+      </Suspense>
     </main>
   );
 }

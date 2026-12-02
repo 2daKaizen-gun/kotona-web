@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { BusinessPhrase, PhraseCursor, PhrasePage, PhraseRequest } from "@/lib/backend";
 import { appendUnique } from "@/lib/append-unique";
 import { errorMessage, readJson } from "@/lib/read-json";
@@ -11,10 +12,27 @@ type Filter = Situation | "ALL";
 
 const PAGE_SIZE = 20;
 
+/** 주소의 ?situation= 값. 없거나 모르는 값이면 전체를 보여 준다. */
+function parseFilter(value: string | null): Filter {
+  return SITUATIONS.find((situation) => situation === value) ?? "ALL";
+}
+
+/** 필터를 주소에 적는다. useSearchParams 가 이 변경을 따라오므로 뒤로 가기로도 되돌아간다. */
+function pushFilter(next: Filter) {
+  const params = new URLSearchParams(window.location.search);
+  if (next === "ALL") params.delete("situation");
+  else params.set("situation", next);
+  const query = params.toString();
+  window.history.pushState(null, "", query ? `?${query}` : window.location.pathname);
+}
+
 /** null: 폼 닫힘, "new": 추가 폼, number: 그 id 의 수정 폼 */
 type Editing = null | "new" | number;
 
+/** useSearchParams 를 쓰므로 페이지에서 Suspense 로 감싼다. */
 export default function PhraseDictionary() {
+  // 필터는 state 가 아니라 주소에 있다. 새로고침, 뒤로 가기, 링크 공유에도 남는다.
+  const filter = parseFilter(useSearchParams().get("situation"));
   const [phrases, setPhrases] = useState<BusinessPhrase[] | null>(null);
   const [total, setTotal] = useState(0);
   // 마지막으로 받은 행의 (id, 정중도). "더 보기" 는 이 다음부터 받는다.
@@ -22,7 +40,6 @@ export default function PhraseDictionary() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Filter>("ALL");
   const [editing, setEditing] = useState<Editing>(null);
   // 쓰기가 성공하면 올려서 목록을 다시 받는다 (정렬은 백엔드가 한다)
   const [version, setVersion] = useState(0);
@@ -59,6 +76,11 @@ export default function PhraseDictionary() {
     }
   }, []);
 
+  function changeFilter(next: Filter) {
+    // 같은 필터를 다시 눌러도 방문 기록을 쌓지 않는다
+    if (next !== filter) pushFilter(next);
+  }
+
   // 필터가 바뀌면 서버에 다시 요청한다.
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +88,8 @@ export default function PhraseDictionary() {
     (async () => {
       try {
         await loadPage(filter);
+        // 앞선 필터에서 난 오류를 새 목록 위에 남기지 않는다
+        if (!cancelled) setError(null);
       } catch (loadError) {
         if (cancelled) return;
         setError(loadError instanceof Error ? loadError.message : "네트워크 오류가 발생했습니다.");
@@ -107,7 +131,7 @@ export default function PhraseDictionary() {
     }
 
     // 저장한 표현이 현재 필터에 안 보이면 필터를 해제한다
-    if (filter !== "ALL" && request.situation !== filter) setFilter("ALL");
+    if (filter !== "ALL" && request.situation !== filter) changeFilter("ALL");
     setEditing(null);
     setError(null);
     setVersion((current) => current + 1);
@@ -151,13 +175,13 @@ export default function PhraseDictionary() {
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div role="group" aria-label="상황별 필터" className="flex flex-wrap gap-2">
-              <FilterChip label="전체" active={filter === "ALL"} onClick={() => setFilter("ALL")} />
+              <FilterChip label="전체" active={filter === "ALL"} onClick={() => changeFilter("ALL")} />
               {SITUATIONS.map((situation) => (
                 <FilterChip
                   key={situation}
                   label={SITUATION_LABELS[situation]}
                   active={filter === situation}
-                  onClick={() => setFilter(situation)}
+                  onClick={() => changeFilter(situation)}
                 />
               ))}
             </div>

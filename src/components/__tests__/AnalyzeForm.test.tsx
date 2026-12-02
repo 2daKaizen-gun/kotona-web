@@ -25,18 +25,54 @@ describe("AnalyzeForm", () => {
     } as Response);
   }
 
-  it("입력이 비어 있으면 분석할 수 없다", () => {
+  it("빈 입력으로 누르면 요청하지 않고, 이유를 말하고 입력란으로 보낸다", async () => {
     render(<AnalyzeForm />);
+    const input = screen.getByLabelText("분석할 일본어 문장");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 
-    expect(screen.getByRole("button", { name: "분석하기" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("분석할 문장을 입력해 주세요.");
+    expect(input).toHaveFocus();
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription(/분석할 문장을 입력해 주세요/);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("입력을 시작하거나 예시를 고르면 안내가 사라진다", async () => {
+    render(<AnalyzeForm />);
+    const submit = screen.getByRole("button", { name: "분석하기" });
+
+    await userEvent.click(submit);
+    await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText("분석할 일본어 문장"));
+    await userEvent.click(submit);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /ご提案の件/ }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("분석하는 동안에는 다시 누를 수 없다", async () => {
+    // 한 번 더 눌리면 쿼터가 두 번 나간다
+    vi.mocked(fetch).mockReturnValue(new Promise(() => {}));
+    render(<AnalyzeForm />);
+    await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
+
+    await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
+
+    expect(screen.getByRole("button", { name: "분석 중…" })).toBeDisabled();
   });
 
   it("공백만 입력해도 분석할 수 없다", async () => {
     // 공백만 보내면 백엔드가 400 을 주지만, 왕복할 이유가 없다
     render(<AnalyzeForm />);
     await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "   ");
+    await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-    expect(screen.getByRole("button", { name: "분석하기" })).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent("분석할 문장을 입력해 주세요.");
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("예시 버튼을 누르면 입력란이 채워진다", async () => {
@@ -178,12 +214,14 @@ describe("AnalyzeForm", () => {
       expect(screen.getByText(`5 / ${ANALYZE_TEXT_MAX.toLocaleString()}`)).toBeInTheDocument();
     });
 
-    it("한도까지는 분석할 수 있다", () => {
+    it("한도까지는 분석할 수 있다", async () => {
+      respondWith(result);
       render(<AnalyzeForm />);
 
       paste("あ".repeat(ANALYZE_TEXT_MAX));
+      await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-      expect(screen.getByRole("button", { name: "분석하기" })).toBeEnabled();
+      expect(fetch).toHaveBeenCalledTimes(1);
     });
 
     it("넘으면 요청을 보내지 않고 얼마나 줄여야 하는지 말한다", async () => {
@@ -191,8 +229,9 @@ describe("AnalyzeForm", () => {
       render(<AnalyzeForm />);
 
       paste("あ".repeat(ANALYZE_TEXT_MAX + 3));
+      await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-      expect(screen.getByRole("button", { name: "분석하기" })).toBeDisabled();
+      expect(screen.getByLabelText("분석할 일본어 문장")).toHaveFocus();
       expect(screen.getByText(/3자를 줄여 주세요/)).toBeInTheDocument();
       expect(screen.getByLabelText("분석할 일본어 문장")).toHaveAttribute("aria-invalid", "true");
       expect(fetch).not.toHaveBeenCalled();
@@ -208,13 +247,15 @@ describe("AnalyzeForm", () => {
       expect(screen.getByLabelText("분석할 일본어 문장")).toHaveValue(long);
     });
 
-    it("앞뒤 공백은 세지 않는다", () => {
+    it("앞뒤 공백은 세지 않는다", async () => {
       // 백엔드가 세는 것은 공백을 걷어낸 문장이다
+      respondWith(result);
       render(<AnalyzeForm />);
 
       paste(`  ${"あ".repeat(ANALYZE_TEXT_MAX)}  `);
+      await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-      expect(screen.getByRole("button", { name: "분석하기" })).toBeEnabled();
+      expect(fetch).toHaveBeenCalledTimes(1);
     });
   });
 });

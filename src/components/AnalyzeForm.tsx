@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { NuanceResponse, RelationshipType } from "@/lib/backend";
 import { ANALYZE_TEXT_MAX } from "@/lib/limits";
 import { errorMessage, readJson } from "@/lib/read-json";
@@ -25,14 +25,29 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
   const [result, setResult] = useState<NuanceResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // 빈 입력으로 분석을 눌렀을 때만 켠다
+  const [missingText, setMissingText] = useState(false);
+  const textRef = useRef<HTMLTextAreaElement>(null);
 
   // 백엔드처럼 앞뒤 공백을 뺀 길이로 센다
   const length = text.trim().length;
   const tooLong = length > ANALYZE_TEXT_MAX;
 
+  function changeText(next: string) {
+    setText(next);
+    setMissingText(false);
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!text.trim() || tooLong || loading) return;
+    if (loading) return;
+
+    // 버튼을 꺼 두면 왜 안 눌리는지 알 수 없다. 눌리게 두고 이유를 말한 뒤 입력란으로 보낸다.
+    if (length === 0 || tooLong) {
+      setMissingText(length === 0);
+      textRef.current?.focus();
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -71,20 +86,26 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
             긴 메일을 붙여넣으면 뒷부분이 사라진 채로 분석된다. 전부 받아 두고 넘었다고 말한다.
           */}
           <textarea
+            ref={textRef}
             id="text"
             name="text"
             lang="ja"
             autoComplete="off"
             value={text}
-            onChange={(event) => setText(event.target.value)}
-            aria-describedby="text-length"
-            aria-invalid={tooLong}
+            onChange={(event) => changeText(event.target.value)}
+            aria-describedby={missingText ? "text-missing text-length" : "text-length"}
+            aria-invalid={tooLong || missingText}
             rows={4}
             placeholder="例：ご提案の件、社内で検討させていただきます。"
             className="w-full resize-y rounded-lg border border-black/15 bg-white px-4 py-3 text-base
                        outline-none transition focus:border-black/40 focus-visible:ring-2 focus-visible:ring-black/25
                        dark:border-white/15 dark:bg-white/5 dark:focus:border-white/40 dark:focus-visible:ring-white/35"
           />
+          {missingText && (
+            <p id="text-missing" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+              분석할 문장을 입력해 주세요.
+            </p>
+          )}
           <p
             id="text-length"
             className={`mt-1 text-right text-xs ${
@@ -104,7 +125,7 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
                 key={sample}
                 type="button"
                 lang="ja"
-                onClick={() => setText(sample)}
+                onClick={() => changeText(sample)}
                 className="rounded-full border border-black/10 px-3 py-1 text-xs opacity-70
                            transition hover:opacity-100 dark:border-white/15"
               >
@@ -144,7 +165,7 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
 
         <button
           type="submit"
-          disabled={loading || !text.trim() || tooLong}
+          disabled={loading}
           className="w-full rounded-lg bg-foreground px-6 py-3 font-medium text-background
                      transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >

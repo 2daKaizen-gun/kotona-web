@@ -1,17 +1,41 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PhraseDictionary from "@/components/PhraseDictionary";
 import { DEMO_PHRASES } from "@/lib/demo-data";
 
+/**
+ * Next 라우터 대신 주소창을 그대로 읽는다. Next 처럼 pushState 와 뒤로 가기를 따라간다.
+ * 실제 라우터와의 연결은 e2e 가 본다.
+ */
+vi.mock("next/navigation", async () => {
+  const { useSyncExternalStore } = await import("react");
+  const subscribe = (notify: () => void) => {
+    window.addEventListener("popstate", notify);
+    return () => window.removeEventListener("popstate", notify);
+  };
+  return {
+    useSearchParams: () =>
+      new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
+  };
+});
+
 /** 사전 화면. 필터는 서버에 다시 요청한다. */
 describe("PhraseDictionary", () => {
+  const pushState = window.history.pushState.bind(window.history);
+
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn());
+    window.history.replaceState(null, "", "/phrases");
+    vi.spyOn(window.history, "pushState").mockImplementation((...args) => {
+      pushState(...args);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   function pageOf(rows: typeof DEMO_PHRASES, hasNext = false) {
@@ -78,6 +102,84 @@ describe("PhraseDictionary", () => {
     await userEvent.click(screen.getByRole("button", { name: "쿠션어" }));
 
     expect(await screen.findByText(/쿠션어 1건 중 1건 표시/)).toBeInTheDocument();
+  });
+
+  describe("주소에 남는 필터", () => {
+    it("상황을 고르면 주소에 남고, 전체로 돌리면 지워진다", async () => {
+      routeFetch();
+      render(<PhraseDictionary />);
+      await screen.findByText("承知いたしました");
+
+      await userEvent.click(screen.getByRole("button", { name: "쿠션어" }));
+      expect(window.location.search).toBe("?situation=CUSHION");
+
+      await userEvent.click(screen.getByRole("button", { name: "전체" }));
+      expect(window.location.search).toBe("");
+    });
+
+    it("주소에 적힌 필터로 열리고, 전체 목록은 요청하지 않는다", async () => {
+      // 새로고침하거나 공유받은 링크로 들어온 경우
+      window.history.replaceState(null, "", "/phrases?situation=CUSHION");
+      routeFetch();
+      render(<PhraseDictionary />);
+
+      expect(await screen.findByText(/쿠션어 1건 중 1건 표시/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "쿠션어" })).toHaveAttribute("aria-pressed", "true");
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("모르는 값이면 전체를 보여 준다", async () => {
+      // 그대로 백엔드에 보내면 400 이 와서 빈 화면이 된다
+      window.history.replaceState(null, "", "/phrases?situation=abc");
+      routeFetch();
+      render(<PhraseDictionary />);
+
+      expect(await screen.findByText(/전체 7건 중 7건 표시/)).toBeInTheDocument();
+      expect(String(vi.mocked(fetch).mock.calls[0][0])).not.toContain("situation");
+    });
+
+    it("주소가 되돌아가면 목록도 되돌아간다", async () => {
+      window.history.replaceState(null, "", "/phrases?situation=CUSHION");
+      routeFetch();
+      render(<PhraseDictionary />);
+      await screen.findByText(/쿠션어 1건 중 1건 표시/);
+
+      act(() => {
+        window.history.replaceState(null, "", "/phrases");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+
+      expect(await screen.findByText(/전체 7건 중 7건 표시/)).toBeInTheDocument();
+    });
+
+    it("같은 필터를 다시 눌러도 방문 기록을 쌓지 않는다", async () => {
+      routeFetch();
+      render(<PhraseDictionary />);
+      await screen.findByText("承知いたしました");
+
+      await userEvent.click(screen.getByRole("button", { name: "쿠션어" }));
+      await userEvent.click(screen.getByRole("button", { name: "쿠션어" }));
+
+      expect(window.history.pushState).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("한 필터에서 난 오류는 다른 필터를 불러오면 사라진다", async () => {
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      if (String(input).includes("situation=CUSHION")) {
+        return { ok: false, status: 503, json: async () => ({ error: "백엔드에 연결할 수 없습니다." }) } as Response;
+      }
+      return { ok: true, status: 200, json: async () => pageOf(DEMO_PHRASES) } as Response;
+    });
+    render(<PhraseDictionary />);
+    await screen.findByText("承知いたしました");
+    await userEvent.click(screen.getByRole("button", { name: "쿠션어" }));
+    await screen.findByRole("alert");
+
+    await userEvent.click(screen.getByRole("button", { name: "전체" }));
+
+    await screen.findByText("承知いたしました");
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 
   it("필터를 빠르게 바꾸면 늦게 도착한 이전 필터의 답은 버린다", async () => {

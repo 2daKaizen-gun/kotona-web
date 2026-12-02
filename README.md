@@ -35,7 +35,7 @@ Node 24 is pinned in `.nvmrc`.
 |---|---|
 | `/` | Analyze a sentence: score, risk, 本音 / 建前, smart replies |
 | `/history` | Past analyses, newest first, 20 at a time. Expanding a row fetches its stored result. Delete needs a second click |
-| `/phrases` | Business phrase dictionary with a situation filter. Add, edit, delete |
+| `/phrases` | Business phrase dictionary. Add, edit, delete. The situation filter is kept in the URL (`?situation=EMAIL`) |
 
 Deleting a phrase is permanent, including the default ones.
 
@@ -91,16 +91,15 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 - New live regions use `aria-live`, not `role="status"`: the demo banner is the page's `status`, and the E2E tests find it by that role.
 - Copy, edit and delete buttons keep short names and are described (`aria-describedby`) by the reply or phrase they act on.
 - Visible `focus-visible` rings, including on the relationship choices (their radios are `sr-only`), and a skip link to `#main`.
+- The analyze button is disabled only while an analysis runs. With nothing typed it says so and moves the focus to the input, and no request is sent.
 - `color-scheme: light dark`, `theme-color` per scheme, and an opaque background on native `<select>` for Windows dark mode.
-
-Not done yet: the dictionary filter is not kept in the URL.
 
 ## Tests
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 177 | `npm test` |
-| Browser tests | 13 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
+| Unit tests | 185 | `npm test` |
+| Browser tests | 14 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
 | Coverage | 96% lines, 88% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |
 | Lint | 0 | `npm run lint` |

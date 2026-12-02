@@ -74,12 +74,13 @@ test.describe("분석", () => {
     await expect(page.getByText("20 → 15")).toBeVisible();
   });
 
-  test("일본어가 아닌 입력은 거절된다", async ({ page }) => {
-    // 백엔드 없이도 route handler 가 빈 입력을 막는지
+  test("빈 입력으로 누르면 이유를 말하고 입력란으로 보낸다", async ({ page }) => {
     await page.goto("/");
     await page.getByLabel("분석할 일본어 문장").fill("   ");
+    await page.getByRole("button", { name: "분석하기" }).click();
 
-    await expect(page.getByRole("button", { name: "분석하기" })).toBeDisabled();
+    await expect(page.getByText("분석할 문장을 입력해 주세요.")).toBeVisible();
+    await expect(page.getByLabel("분석할 일본어 문장")).toBeFocused();
   });
 
   test("추천 답장을 복사할 수 있다", async ({ page, context }) => {
@@ -134,6 +135,24 @@ test.describe("사전", () => {
     // getByText 는 기본이 부분 일치라, 이 표현으로 시작하는 예문까지 잡힌다
     await expect(page.getByText("恐縮でございますが", { exact: true })).toBeVisible();
     await expect(page.getByText("承知いたしました", { exact: true })).not.toBeVisible();
+  });
+
+  test("고른 상황은 새로고침, 뒤로 가기, 링크로 열기에도 남는다", async ({ page }) => {
+    await page.goto("/phrases");
+    await page.getByRole("button", { name: "쿠션어" }).click();
+    await expect(page).toHaveURL(/\/phrases\?situation=CUSHION$/);
+    await expect(page.getByText(/쿠션어 1건 중 1건 표시/)).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText(/쿠션어 1건 중 1건 표시/)).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/phrases$/);
+    await expect(page.getByText(/전체 7건 중 7건 표시/)).toBeVisible();
+
+    await page.goto("/phrases?situation=EMAIL");
+    await expect(page.getByRole("button", { name: "메일" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/메일 1건 중 1건 표시/)).toBeVisible();
   });
 
   test("정중도가 높은 표현이 먼저 나온다", async ({ page }) => {
