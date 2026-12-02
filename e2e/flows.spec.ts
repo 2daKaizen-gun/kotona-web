@@ -74,12 +74,13 @@ test.describe("분석", () => {
     await expect(page.getByText("20 → 15")).toBeVisible();
   });
 
-  test("일본어가 아닌 입력은 거절된다", async ({ page }) => {
-    // 백엔드 없이도 route handler 가 빈 입력을 막는지
+  test("빈 입력으로 누르면 이유를 말하고 입력란으로 보낸다", async ({ page }) => {
     await page.goto("/");
     await page.getByLabel("분석할 일본어 문장").fill("   ");
+    await page.getByRole("button", { name: "분석하기" }).click();
 
-    await expect(page.getByRole("button", { name: "분석하기" })).toBeDisabled();
+    await expect(page.getByText("분석할 문장을 입력해 주세요.")).toBeVisible();
+    await expect(page.getByLabel("분석할 일본어 문장")).toBeFocused();
   });
 
   test("추천 답장을 복사할 수 있다", async ({ page, context }) => {
