@@ -82,11 +82,24 @@ Analysis usually takes 20–30 s, 79 s at worst.
 
 `ProgressIndicator` shows the backend's stages on measured timings (the server doesn't stream progress). The analyze route sets `maxDuration = 120`, and `backend.ts` aborts at 110 s so our message arrives before the platform cuts the request.
 
+## Accessibility
+
+Reviewed against Vercel's Web Interface Guidelines (#66).
+
+- The page is `lang="ko"`. Japanese text (the input, the sample buttons, suggested rewrites, replies, history inputs, dictionary phrases) carries `lang="ja"`, so kanji get Japanese glyph forms and screen readers switch voice. Keep it on any new Japanese field.
+- An analysis takes 20–80 s, so a polite live region says when it finishes (score and risk grade). The progress card announces stage changes, not the seconds counter. Copying a reply announces success, and failure is shown on screen.
+- New live regions use `aria-live`, not `role="status"`: the demo banner is the page's `status`, and the E2E tests find it by that role.
+- Copy, edit and delete buttons keep short names and are described (`aria-describedby`) by the reply or phrase they act on.
+- Visible `focus-visible` rings, including on the relationship choices (their radios are `sr-only`), and a skip link to `#main`.
+- `color-scheme: light dark`, `theme-color` per scheme, and an opaque background on native `<select>` for Windows dark mode.
+
+Not done yet: the dictionary filter is not kept in the URL.
+
 ## Tests
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 176 | `npm test` |
+| Unit tests | 177 | `npm test` |
 | Browser tests | 13 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
 | Coverage | 96% lines, 88% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |
