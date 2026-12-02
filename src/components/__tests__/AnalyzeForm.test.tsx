@@ -74,6 +74,17 @@ describe("AnalyzeForm", () => {
     expect(await screen.findByText("73")).toBeInTheDocument();
   });
 
+  it("결과가 오면 화면낭독기에 끝났다고 알린다", async () => {
+    // 결과는 20~30초 뒤에 화면 아래쪽에 생겨서, 화면을 보지 않는 사람은 끝난 줄 모른다
+    respondWith(result);
+    render(<AnalyzeForm />);
+
+    await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
+    await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
+
+    expect(await screen.findByText(/^분석이 끝났습니다\. 총점 73점, 리스크/)).toHaveAttribute("aria-live", "polite");
+  });
+
   it("백엔드가 준 오류 문구를 그대로 읽힌다", async () => {
     // 일반 문구로 덮으면 "왜 안 되는지" 를 알려 주는 400·429 가 쓸모없어진다
     respondWith({ error: "AI API 호출 한도를 초과했습니다. 잠시 후 다시 시도하세요." }, false, 429);

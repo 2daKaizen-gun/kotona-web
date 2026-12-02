@@ -49,7 +49,7 @@ export default function ProgressIndicator() {
                   done
                     ? "bg-foreground text-background"
                     : active
-                      ? "animate-pulse bg-foreground/30"
+                      ? "animate-pulse bg-foreground/30 motion-reduce:animate-none"
                       : "bg-black/10 dark:bg-white/10"
                 }`}
               >
@@ -60,6 +60,11 @@ export default function ProgressIndicator() {
           );
         })}
       </ol>
+
+      {/* 경과 초는 매초 바뀌므로 알리지 않고, 단계가 바뀔 때만 알린다 */}
+      <p aria-live="polite" className="sr-only">
+        {STAGES[currentIndex].label}
+      </p>
 
       <p className="mt-4 text-xs opacity-50">
         보통 25초 안팎, 길면 1분 넘게 걸립니다. 답장 3종을 일본어로 생성하느라 시간이 소요됩니다.

@@ -3,7 +3,7 @@ import { DEMO_MODE } from "@/lib/demo-mode";
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-10 sm:py-12">
+    <main id="main" className="mx-auto w-full max-w-3xl px-6 py-10 sm:py-12">
       <header className="mb-10">
         <h1 className="text-2xl font-semibold tracking-tight">KOTONA</h1>
         <p className="mt-2 text-sm leading-relaxed opacity-60">

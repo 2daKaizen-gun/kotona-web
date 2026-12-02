@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import type { AnalysisHistorySummary, HistoryPage, NuanceResponse } from "@/lib/backend";
 import { appendUnique } from "@/lib/append-unique";
@@ -152,6 +152,8 @@ function HistoryItem({
 }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // 행마다 같은 "삭제" 버튼이 어느 문장의 것인지 화면낭독기가 함께 읽게 한다
+  const inputId = useId();
   const [deleting, setDeleting] = useState(false);
 
   // 분석 결과는 펼칠 때 따로 가져온다
@@ -197,7 +199,9 @@ function HistoryItem({
     <li className="rounded-xl border border-black/10 dark:border-white/15">
       <div className="flex items-start gap-4 p-4">
         <button type="button" onClick={toggle} aria-expanded={open} className="min-w-0 flex-1 text-left">
-          <p className="line-clamp-2 text-sm leading-relaxed">{item.userInput}</p>
+          <p id={inputId} lang="ja" className="line-clamp-2 text-sm leading-relaxed">
+            {item.userInput}
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
             <span className="font-medium tabular-nums">{item.totalScore ?? 0}점</span>
             {risk && (
@@ -219,6 +223,7 @@ function HistoryItem({
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
+                aria-describedby={inputId}
                 className="rounded px-2 py-1 font-medium text-red-600 transition hover:bg-red-500/10
                            disabled:opacity-40 dark:text-red-400"
               >
@@ -237,6 +242,7 @@ function HistoryItem({
             <button
               type="button"
               onClick={() => setConfirming(true)}
+              aria-describedby={inputId}
               className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
             >
               삭제

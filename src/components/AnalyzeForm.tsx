@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { NuanceResponse, RelationshipType } from "@/lib/backend";
 import { ANALYZE_TEXT_MAX } from "@/lib/limits";
 import { errorMessage, readJson } from "@/lib/read-json";
-import ResultView from "./ResultView";
+import ResultView, { RISK_STYLES } from "./ResultView";
 import ProgressIndicator from "./ProgressIndicator";
 
 const RELATIONSHIPS: { value: RelationshipType; label: string; hint: string }[] = [
@@ -72,6 +72,9 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
           */}
           <textarea
             id="text"
+            name="text"
+            lang="ja"
+            autoComplete="off"
             value={text}
             onChange={(event) => setText(event.target.value)}
             aria-describedby="text-length"
@@ -79,8 +82,8 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
             rows={4}
             placeholder="例：ご提案の件、社内で検討させていただきます。"
             className="w-full resize-y rounded-lg border border-black/15 bg-white px-4 py-3 text-base
-                       outline-none transition focus:border-black/40
-                       dark:border-white/15 dark:bg-white/5 dark:focus:border-white/40"
+                       outline-none transition focus:border-black/40 focus-visible:ring-2 focus-visible:ring-black/25
+                       dark:border-white/15 dark:bg-white/5 dark:focus:border-white/40 dark:focus-visible:ring-white/35"
           />
           <p
             id="text-length"
@@ -100,6 +103,7 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
               <button
                 key={sample}
                 type="button"
+                lang="ja"
                 onClick={() => setText(sample)}
                 className="rounded-full border border-black/10 px-3 py-1 text-xs opacity-70
                            transition hover:opacity-100 dark:border-white/15"
@@ -116,7 +120,8 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
             {RELATIONSHIPS.map((option) => (
               <label
                 key={option.value}
-                className={`cursor-pointer rounded-lg border px-4 py-3 transition ${
+                className={`cursor-pointer rounded-lg border px-4 py-3 transition
+                            has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-black/25 dark:has-[:focus-visible]:ring-white/35 ${
                   relationshipType === option.value
                     ? "border-black/60 bg-black/[0.03] dark:border-white/60 dark:bg-white/10"
                     : "border-black/10 hover:border-black/30 dark:border-white/15 dark:hover:border-white/30"
@@ -158,6 +163,15 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
           {error}
         </div>
       )}
+
+      {/* 결과는 20~30초 뒤에 나타나므로 화면낭독기에 끝났다는 것만 알린다 */}
+      <p aria-live="polite" className="sr-only">
+        {result
+          ? `분석이 끝났습니다. 총점 ${result.totalScore ?? 0}점, 리스크 등급 ${
+              (RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE).label
+            }.`
+          : ""}
+      </p>
 
       {result && <ResultView result={result} sample={demo} />}
     </div>
