@@ -99,8 +99,8 @@ describe("ResultView", () => {
       expect(await screen.findByRole("button", { name: "복사됨" })).toBeInTheDocument();
     });
 
-    it("클립보드 권한이 없으면 조용히 넘어간다", async () => {
-      // 실패해도 본문은 보여야 한다
+    it("클립보드 권한이 없으면 직접 복사하라고 알린다", async () => {
+      // 실패해도 본문은 보여야 하고, 복사된 줄 알고 붙여 넣지 않게 실패를 말해야 한다
       stubClipboard(async () => {
         throw new Error("NotAllowedError");
       });
@@ -111,6 +111,7 @@ describe("ResultView", () => {
       await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalled());
       expect(screen.getAllByRole("button", { name: "복사" })[0]).toBeInTheDocument();
       expect(screen.getByText(String(full.smartReplies?.[0]?.content))).toBeInTheDocument();
+      expect(await screen.findByText(/복사하지 못했습니다/)).toHaveAttribute("aria-live", "polite");
     });
   });
 

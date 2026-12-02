@@ -5,9 +5,13 @@ import type { BusinessPhrase, PhraseRequest } from "@/lib/backend";
 import { MEANING_MAX, PHRASE_MAX, USAGE_EXAMPLE_MAX } from "@/lib/limits";
 import { SITUATION_LABELS, SITUATIONS, type Situation } from "@/lib/situations";
 
-const FIELD =
-  "w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-sm outline-none transition " +
-  "focus:border-black/40 dark:border-white/15 dark:bg-white/5 dark:focus:border-white/40";
+const FIELD_BASE =
+  "w-full rounded-lg border border-black/15 px-3 py-2 text-sm outline-none transition " +
+  "focus:border-black/40 focus-visible:ring-2 focus-visible:ring-black/25 " +
+  "dark:border-white/15 dark:focus:border-white/40 dark:focus-visible:ring-white/35";
+const FIELD = `${FIELD_BASE} bg-white dark:bg-white/5`;
+// 기본 select 의 목록은 반투명 배경을 따라가지 못해 윈도 다크 모드에서 글씨가 안 보인다. 불투명하게 둔다.
+const SELECT = `${FIELD_BASE} bg-background text-foreground`;
 
 /**
  * 표현 등록·수정 폼. PUT 이 전체 교체라 항상 모든 필드를 보낸다.
@@ -72,6 +76,8 @@ export default function PhraseForm({
           표현 (일본어)
           <input
             lang="ja"
+            name="phrase"
+            autoComplete="off"
             required
             maxLength={PHRASE_MAX}
             value={phrase}
@@ -83,6 +89,8 @@ export default function PhraseForm({
         <label className="block text-xs font-medium">
           뜻
           <input
+            name="meaning"
+            autoComplete="off"
             required
             maxLength={MEANING_MAX}
             value={meaning}
@@ -94,9 +102,10 @@ export default function PhraseForm({
         <label className="block text-xs font-medium">
           상황
           <select
+            name="situation"
             value={situation}
             onChange={(event) => setSituation(event.target.value as Situation | "")}
-            className={`mt-1.5 ${FIELD}`}
+            className={`mt-1.5 ${SELECT}`}
           >
             <option value="">선택 안 함</option>
             {SITUATIONS.map((value) => (
@@ -109,9 +118,10 @@ export default function PhraseForm({
         <label className="block text-xs font-medium">
           정중도
           <select
+            name="politenessLevel"
             value={politenessLevel}
             onChange={(event) => setPolitenessLevel(event.target.value ? Number(event.target.value) : "")}
-            className={`mt-1.5 ${FIELD}`}
+            className={`mt-1.5 ${SELECT}`}
           >
             <option value="">지정 안 함</option>
             {[5, 4, 3, 2, 1].map((level) => (
@@ -127,6 +137,8 @@ export default function PhraseForm({
         예문
         <textarea
           lang="ja"
+          name="usageExample"
+          autoComplete="off"
           rows={2}
           maxLength={USAGE_EXAMPLE_MAX}
           value={usageExample}

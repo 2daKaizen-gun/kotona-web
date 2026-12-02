@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  /* 다크 모드에서 스크롤바·입력칸·select 목록도 어둡게 그리게 한다 */
+  color-scheme: light dark;
   --background: #ffffff;
   --foreground: #171717;
 }

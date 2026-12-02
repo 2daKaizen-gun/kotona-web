@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { BusinessPhrase, PhraseCursor, PhrasePage, PhraseRequest } from "@/lib/backend";
 import { appendUnique } from "@/lib/append-unique";
 import { errorMessage, readJson } from "@/lib/read-json";
@@ -263,6 +263,8 @@ function PhraseCard({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // 카드마다 같은 "수정/삭제" 버튼이 어느 표현의 것인지 화면낭독기가 함께 읽게 한다
+  const phraseId = useId();
 
   async function handleDelete() {
     if (phrase.id === undefined) return;
@@ -276,7 +278,7 @@ function PhraseCard({
   return (
     <li className="rounded-xl border border-black/10 p-5 dark:border-white/15">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p lang="ja" className="text-lg font-medium">
+        <p id={phraseId} lang="ja" className="text-lg font-medium">
           {phrase.phrase}
         </p>
         <div className="flex items-center gap-3 text-xs">
@@ -302,6 +304,7 @@ function PhraseCard({
               type="button"
               onClick={handleDelete}
               disabled={deleting}
+              aria-describedby={phraseId}
               className="rounded px-2 py-1 font-medium text-red-600 transition hover:bg-red-500/10
                          disabled:opacity-40 dark:text-red-400"
             >
@@ -318,12 +321,18 @@ function PhraseCard({
           </>
         ) : (
           <>
-            <button type="button" onClick={onEdit} className="rounded px-2 py-1 opacity-60 transition hover:opacity-100">
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-describedby={phraseId}
+              className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
+            >
               수정
             </button>
             <button
               type="button"
               onClick={() => setConfirming(true)}
+              aria-describedby={phraseId}
               className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
             >
               삭제
@@ -338,7 +347,7 @@ function PhraseCard({
 /** 정중도 1~5 */
 function PolitenessMeter({ level }: { level: number }) {
   return (
-    <span className="flex items-center gap-1" aria-label={`정중도 ${level} / 5`} title={`정중도 ${level} / 5`}>
+    <span role="img" className="flex items-center gap-1" aria-label={`정중도 ${level} / 5`} title={`정중도 ${level} / 5`}>
       {[1, 2, 3, 4, 5].map((step) => (
         <span
           key={step}

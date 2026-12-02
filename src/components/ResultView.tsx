@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { NuanceResponse } from "@/lib/backend";
 
 export const RISK_STYLES: Record<string, { label: string; className: string }> = {
@@ -128,7 +128,9 @@ export default function ResultView({
                 <span className="rounded border border-black/10 px-1.5 py-0.5 text-[10px] uppercase opacity-60 dark:border-white/15">
                   {suggestion.level}
                 </span>
-                <span className="text-sm">{suggestion.text}</span>
+                <span lang="ja" className="text-sm">
+                  {suggestion.text}
+                </span>
               </li>
             ))}
           </ul>
@@ -208,7 +210,7 @@ function MetricBar({ label, value, max }: { label: string; value: number; max: n
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-        <div className="h-full rounded-full bg-foreground transition-all" style={{ width: `${ratio}%` }} />
+        <div className="h-full rounded-full bg-foreground" style={{ width: `${ratio}%` }} />
       </div>
     </div>
   );
@@ -225,22 +227,28 @@ function HonneCard({ label, body, muted }: { label: string; body?: string; muted
 
 function SmartReplyCard({ reply }: { reply: NonNullable<NuanceResponse["smartReplies"]>[number] }) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const scenarioId = useId();
 
   async function copy() {
     if (!reply.content) return;
     try {
       await navigator.clipboard.writeText(reply.content);
+      setCopyFailed(false);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // 클립보드 권한이 없으면 무시
+      // 클립보드 권한이 없으면 직접 선택해서 복사하라고 알린다
+      setCopyFailed(true);
     }
   }
 
   return (
     <div className="rounded-lg border border-black/10 p-4 dark:border-white/15">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium">{reply.scenario}</span>
+        <span id={scenarioId} className="text-xs font-medium">
+          {reply.scenario}
+        </span>
         {reply.nuanceLevel && (
           <span className="rounded border border-black/10 px-1.5 py-0.5 text-[10px] opacity-60 dark:border-white/15">
             {reply.nuanceLevel}
@@ -249,12 +257,18 @@ function SmartReplyCard({ reply }: { reply: NonNullable<NuanceResponse["smartRep
         <button
           type="button"
           onClick={copy}
+          aria-describedby={scenarioId}
           className="ml-auto rounded px-2 py-1 text-xs opacity-60 transition hover:opacity-100"
         >
           {copied ? "복사됨" : "복사"}
         </button>
       </div>
-      <p className="text-sm leading-relaxed">{reply.content}</p>
+      <p aria-live="polite" className={copyFailed ? "mb-2 text-xs text-red-600 dark:text-red-400" : "sr-only"}>
+        {copyFailed ? "복사하지 못했습니다. 아래 문장을 직접 선택해서 복사해 주세요." : copied ? "답장을 복사했습니다." : ""}
+      </p>
+      <p lang="ja" className="text-sm leading-relaxed">
+        {reply.content}
+      </p>
       {reply.description && <p className="mt-2 text-xs leading-relaxed opacity-60">{reply.description}</p>}
     </div>
   );
