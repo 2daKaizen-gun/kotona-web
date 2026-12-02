@@ -136,6 +136,24 @@ test.describe("사전", () => {
     await expect(page.getByText("承知いたしました", { exact: true })).not.toBeVisible();
   });
 
+  test("고른 상황은 새로고침, 뒤로 가기, 링크로 열기에도 남는다", async ({ page }) => {
+    await page.goto("/phrases");
+    await page.getByRole("button", { name: "쿠션어" }).click();
+    await expect(page).toHaveURL(/\/phrases\?situation=CUSHION$/);
+    await expect(page.getByText(/쿠션어 1건 중 1건 표시/)).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText(/쿠션어 1건 중 1건 표시/)).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/phrases$/);
+    await expect(page.getByText(/전체 7건 중 7건 표시/)).toBeVisible();
+
+    await page.goto("/phrases?situation=EMAIL");
+    await expect(page.getByRole("button", { name: "메일" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/메일 1건 중 1건 표시/)).toBeVisible();
+  });
+
   test("정중도가 높은 표현이 먼저 나온다", async ({ page }) => {
     await page.goto("/phrases");
     await expect(page.getByText(/전체 7건/)).toBeVisible();
