@@ -97,9 +97,9 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
             aria-invalid={tooLong || missingText}
             rows={4}
             placeholder="例：ご提案の件、社内で検討させていただきます。"
-            className="w-full resize-y rounded-lg border border-black/15 bg-white px-4 py-3 text-base
-                       outline-none transition focus:border-black/40 focus-visible:ring-2 focus-visible:ring-black/25
-                       dark:border-white/15 dark:bg-white/5 dark:focus:border-white/40 dark:focus-visible:ring-white/35"
+            className="w-full resize-y rounded-lg border border-black/45 bg-white px-4 py-3 text-base
+                       outline-none transition focus:border-black/70 focus-visible:ring-2 focus-visible:ring-black/25
+                       dark:border-white/40 dark:bg-white/5 dark:focus:border-white/70 dark:focus-visible:ring-white/35"
           />
           {missingText && (
             <p id="text-missing" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">

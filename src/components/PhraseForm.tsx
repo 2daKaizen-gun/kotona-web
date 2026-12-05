@@ -6,9 +6,9 @@ import { MEANING_MAX, PHRASE_MAX, USAGE_EXAMPLE_MAX } from "@/lib/limits";
 import { SITUATION_LABELS, SITUATIONS, type Situation } from "@/lib/situations";
 
 const FIELD_BASE =
-  "w-full rounded-lg border border-black/15 px-3 py-2 text-sm outline-none transition " +
-  "focus:border-black/40 focus-visible:ring-2 focus-visible:ring-black/25 " +
-  "dark:border-white/15 dark:focus:border-white/40 dark:focus-visible:ring-white/35";
+  "w-full rounded-lg border border-black/45 px-3 py-2 text-sm outline-none transition " +
+  "focus:border-black/70 focus-visible:ring-2 focus-visible:ring-black/25 " +
+  "dark:border-white/40 dark:focus:border-white/70 dark:focus-visible:ring-white/35";
 const FIELD = `${FIELD_BASE} bg-white dark:bg-white/5`;
 // 기본 select 의 목록은 반투명 배경을 따라가지 못해 윈도 다크 모드에서 글씨가 안 보인다. 불투명하게 둔다.
 const SELECT = `${FIELD_BASE} bg-background text-foreground`;
