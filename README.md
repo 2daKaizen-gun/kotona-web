@@ -99,7 +99,7 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 186 | `npm test` |
+| Unit tests | 188 | `npm test` |
 | Browser tests | 14 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
 | Coverage | 96% lines, 88% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |

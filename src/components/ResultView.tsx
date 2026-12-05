@@ -23,6 +23,28 @@ export const SUGGESTION_LEVEL_LABELS: Record<string, string> = {
   highest: "가장 정중",
 };
 
+/** 추천 답장의 상황. 모델이 영어로 준다(SmartReplyDTO). */
+export const REPLY_SCENARIO_LABELS: Record<string, string> = {
+  clarification: "확인 질문",
+  "soft acceptance": "부드러운 수락",
+  "counter-proposal": "대안 제시",
+};
+
+/** 추천 답장의 어조. */
+export const REPLY_TONE_LABELS: Record<string, string> = {
+  standard: "보통",
+  soft: "부드럽게",
+  firm: "단호하게",
+};
+
+/**
+ * 모델이 준 영어 값을 화면 이름으로 바꾼다. 대소문자와 앞뒤 공백은 가리지 않는다.
+ * 모르는 값이면 받은 그대로 보여 준다(빈칸보다 낫다).
+ */
+export function displayLabel(labels: Record<string, string>, value: string): string {
+  return labels[value.trim().toLowerCase()] ?? value;
+}
+
 /** 배점: 정중도 40 / 간접성 30 / 에티켓 30 */
 const METRIC_MAX = { politeness: 40, indirectness: 30, etiquette: 30 } as const;
 
@@ -134,7 +156,7 @@ export default function ResultView({
                 {suggestion.level && (
                   // 모르는 값이 오면 원문 그대로. 대문자로 바꾸지 않는다
                   <span className="rounded border border-black/10 px-1.5 py-0.5 text-xs opacity-60 dark:border-white/15">
-                    {SUGGESTION_LEVEL_LABELS[suggestion.level] ?? suggestion.level}
+                    {displayLabel(SUGGESTION_LEVEL_LABELS, suggestion.level)}
                   </span>
                 )}
                 <span lang="ja" className="text-sm">
@@ -256,11 +278,11 @@ function SmartReplyCard({ reply }: { reply: NonNullable<NuanceResponse["smartRep
     <div className="rounded-lg border border-black/10 p-4 dark:border-white/15">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <span id={scenarioId} className="text-xs font-medium">
-          {reply.scenario}
+          {reply.scenario && displayLabel(REPLY_SCENARIO_LABELS, reply.scenario)}
         </span>
         {reply.nuanceLevel && (
           <span className="rounded border border-black/10 px-1.5 py-0.5 text-[10px] opacity-60 dark:border-white/15">
-            {reply.nuanceLevel}
+            {displayLabel(REPLY_TONE_LABELS, reply.nuanceLevel)}
           </span>
         )}
         <button

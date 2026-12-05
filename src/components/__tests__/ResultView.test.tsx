@@ -95,6 +95,37 @@ describe("ResultView", () => {
     expect(screen.getByText("casual")).not.toHaveClass("uppercase");
   });
 
+  it("추천 답장의 상황과 어조를 한국어로 보여 준다", () => {
+    // 모델은 Clarification, Soft 처럼 영어로 준다
+    render(<ResultView result={full} />);
+
+    for (const label of ["확인 질문", "부드러운 수락", "대안 제시", "보통", "부드럽게", "단호하게"]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+    for (const english of ["Clarification", "Soft Acceptance", "Counter-proposal", "Standard", "Soft", "Firm"]) {
+      expect(screen.queryByText(english)).not.toBeInTheDocument();
+    }
+  });
+
+  it("영어 값의 대소문자와 공백이 달라도 맞추고, 모르는 값은 그대로 둔다", () => {
+    render(
+      <ResultView
+        result={{
+          ...full,
+          smartReplies: [
+            { scenario: " soft acceptance ", content: "承知いたしました。", nuanceLevel: "FIRM" },
+            { scenario: "Follow-up", content: "よろしくお願いいたします。", nuanceLevel: "Gentle" },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText("부드러운 수락")).toBeInTheDocument();
+    expect(screen.getByText("단호하게")).toBeInTheDocument();
+    expect(screen.getByText("Follow-up")).toBeInTheDocument();
+    expect(screen.getByText("Gentle")).toBeInTheDocument();
+  });
+
   it("모르는 리스크 등급이 와도 안전 쪽으로 그린다", () => {
     // 백엔드가 등급을 늘리면 여기서 undefined 를 읽다 죽을 수 있다
     expect(() =>
