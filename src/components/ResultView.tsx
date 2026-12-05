@@ -258,7 +258,7 @@ function SmartReplyCard({ reply }: { reply: NonNullable<NuanceResponse["smartRep
           type="button"
           onClick={copy}
           aria-describedby={scenarioId}
-          className="ml-auto rounded px-2 py-1 text-xs opacity-60 transition hover:opacity-100"
+          className="touch-target ml-auto rounded px-2 py-1 text-xs opacity-60 transition hover:opacity-100"
         >
           {copied ? "복사됨" : "복사"}
         </button>

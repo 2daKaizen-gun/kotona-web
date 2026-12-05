@@ -189,7 +189,7 @@ export default function PhraseDictionary() {
               <button
                 type="button"
                 onClick={() => setEditing("new")}
-                className="shrink-0 rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background
+                className="touch-target shrink-0 rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background
                            transition hover:opacity-90"
               >
                 + 표현 추가
@@ -265,7 +265,7 @@ function FilterChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-3 py-1 text-xs transition ${
+      className={`touch-target rounded-full border px-3 py-1 text-xs transition ${
         active
           ? "border-foreground bg-foreground text-background"
           : "border-black/10 opacity-70 hover:opacity-100 dark:border-white/15"
@@ -329,7 +329,7 @@ function PhraseCard({
               onClick={handleDelete}
               disabled={deleting}
               aria-describedby={phraseId}
-              className="rounded px-2 py-1 font-medium text-red-600 transition hover:bg-red-500/10
+              className="touch-target rounded px-2 py-1 font-medium text-red-600 transition hover:bg-red-500/10
                          disabled:opacity-40 dark:text-red-400"
             >
               {deleting ? "삭제 중…" : "삭제 확인"}
@@ -338,7 +338,7 @@ function PhraseCard({
               type="button"
               onClick={() => setConfirming(false)}
               disabled={deleting}
-              className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
+              className="touch-target rounded px-2 py-1 opacity-60 transition hover:opacity-100"
             >
               취소
             </button>
@@ -349,7 +349,7 @@ function PhraseCard({
               type="button"
               onClick={onEdit}
               aria-describedby={phraseId}
-              className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
+              className="touch-target rounded px-2 py-1 opacity-60 transition hover:opacity-100"
             >
               수정
             </button>
@@ -357,7 +357,7 @@ function PhraseCard({
               type="button"
               onClick={() => setConfirming(true)}
               aria-describedby={phraseId}
-              className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
+              className="touch-target rounded px-2 py-1 opacity-60 transition hover:opacity-100"
             >
               삭제
             </button>

@@ -46,3 +46,16 @@ a:active {
     transform: translateY(1px);
   }
 }
+
+/* 작은 버튼: 보이는 높이는 32px 로 두고, 누르는 영역은 위아래로 넓혀 44px 로 만든다.
+   옆 버튼과 겹치지 않게 좌우로는 넓히지 않는다. overflow 를 자르는 요소에는 쓰지 않는다. */
+.touch-target {
+  position: relative;
+  min-height: 2rem;
+}
+
+.touch-target::before {
+  content: "";
+  position: absolute;
+  inset: -0.375rem 0;
+}

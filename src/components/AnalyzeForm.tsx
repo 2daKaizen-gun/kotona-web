@@ -126,10 +126,10 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
                 type="button"
                 lang="ja"
                 onClick={() => changeText(sample)}
-                className="rounded-full border border-black/10 px-3 py-1 text-xs opacity-70
+                className="touch-target max-w-full rounded-full border border-black/10 px-3 py-1 text-xs opacity-70
                            transition hover:opacity-100 dark:border-white/15"
               >
-                {sample.length > 20 ? `${sample.slice(0, 20)}…` : sample}
+                <span className="block truncate">{sample.length > 20 ? `${sample.slice(0, 20)}…` : sample}</span>
               </button>
             ))}
           </div>
