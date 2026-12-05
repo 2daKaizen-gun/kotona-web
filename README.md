@@ -90,6 +90,7 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 - An analysis takes 20–80 s, so a polite live region says when it finishes (score and risk grade). The progress card announces stage changes, not the seconds counter. Copying a reply announces success, and failure is shown on screen.
 - New live regions use `aria-live`, not `role="status"`: the demo banner is the page's `status`, and the E2E tests find it by that role.
 - Copy, edit and delete buttons keep short names and are described (`aria-describedby`) by the reply or phrase they act on.
+- Field edges at 3:1 or more against the page, a pressed state on buttons and links, and small buttons 32px tall with a 44px pressable area (`.touch-target`).
 - Visible `focus-visible` rings, including on the relationship choices (their radios are `sr-only`), and a skip link to `#main`.
 - The analyze button is disabled only while an analysis runs. With nothing typed it says so and moves the focus to the input, and no request is sent.
 - `color-scheme: light dark`, `theme-color` per scheme, and an opaque background on native `<select>` for Windows dark mode.
@@ -98,7 +99,7 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 185 | `npm test` |
+| Unit tests | 188 | `npm test` |
 | Browser tests | 14 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
 | Coverage | 96% lines, 88% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |

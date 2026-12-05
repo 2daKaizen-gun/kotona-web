@@ -224,7 +224,7 @@ function HistoryItem({
                 onClick={handleDelete}
                 disabled={deleting}
                 aria-describedby={inputId}
-                className="rounded px-2 py-1 font-medium text-red-600 transition hover:bg-red-500/10
+                className="touch-target rounded px-2 py-1 font-medium text-red-600 transition hover:bg-red-500/10
                            disabled:opacity-40 dark:text-red-400"
               >
                 {deleting ? "삭제 중…" : "삭제 확인"}
@@ -233,7 +233,7 @@ function HistoryItem({
                 type="button"
                 onClick={() => setConfirming(false)}
                 disabled={deleting}
-                className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
+                className="touch-target rounded px-2 py-1 opacity-60 transition hover:opacity-100"
               >
                 취소
               </button>
@@ -243,7 +243,7 @@ function HistoryItem({
               type="button"
               onClick={() => setConfirming(true)}
               aria-describedby={inputId}
-              className="rounded px-2 py-1 opacity-60 transition hover:opacity-100"
+              className="touch-target rounded px-2 py-1 opacity-60 transition hover:opacity-100"
             >
               삭제
             </button>
