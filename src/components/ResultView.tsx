@@ -17,6 +17,12 @@ export const CATEGORY_LABELS: Record<string, string> = {
   CASUAL: "일상 대화",
 };
 
+/** 개선 표현의 정중도 단계. 백엔드는 "standard" 또는 "highest" 를 준다. */
+export const SUGGESTION_LEVEL_LABELS: Record<string, string> = {
+  standard: "기본",
+  highest: "가장 정중",
+};
+
 /** 배점: 정중도 40 / 간접성 30 / 에티켓 30 */
 const METRIC_MAX = { politeness: 40, indirectness: 30, etiquette: 30 } as const;
 
@@ -125,9 +131,12 @@ export default function ResultView({
           <ul className="space-y-3">
             {result.suggestions.map((suggestion, index) => (
               <li key={`${suggestion.text}-${index}`} className="flex flex-wrap items-baseline gap-2">
-                <span className="rounded border border-black/10 px-1.5 py-0.5 text-[10px] uppercase opacity-60 dark:border-white/15">
-                  {suggestion.level}
-                </span>
+                {suggestion.level && (
+                  // 모르는 값이 오면 원문 그대로. 대문자로 바꾸지 않는다
+                  <span className="rounded border border-black/10 px-1.5 py-0.5 text-xs opacity-60 dark:border-white/15">
+                    {SUGGESTION_LEVEL_LABELS[suggestion.level] ?? suggestion.level}
+                  </span>
+                )}
                 <span lang="ja" className="text-sm">
                   {suggestion.text}
                 </span>

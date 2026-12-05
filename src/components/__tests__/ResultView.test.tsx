@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ResultView from "@/components/ResultView";
 import type { NuanceResponse } from "@/lib/backend";
@@ -69,6 +69,30 @@ describe("ResultView", () => {
 
     expect(screen.queryByText("추천 답장")).not.toBeInTheDocument();
     expect(screen.queryByText("개선된 표현")).not.toBeInTheDocument();
+  });
+
+  it("개선 표현의 정중도 단계를 한국어로 보여 준다", () => {
+    // 영어 원문(STANDARD, HIGHEST)이 대문자로 나오던 것
+    render(
+      <ResultView
+        result={{
+          ...full,
+          suggestions: [
+            { text: "よろしくお願いいたします。", level: "standard" },
+            { text: "何卒よろしくお願い申し上げます。", level: "highest" },
+            { text: "承知しました。", level: "casual" },
+          ],
+        }}
+      />,
+    );
+
+    // 추천 답장에도 영어 어조 표시가 있으므로 개선 표현 칸 안에서만 본다
+    const section = within(screen.getByRole("heading", { name: "개선된 표현" }).closest("section")!);
+    expect(section.getByText("기본")).toBeInTheDocument();
+    expect(section.getByText("가장 정중")).toBeInTheDocument();
+    expect(section.queryByText(/standard|highest/i)).not.toBeInTheDocument();
+    // 모르는 값은 원문 그대로, 대문자로 바꾸지 않는다
+    expect(screen.getByText("casual")).not.toHaveClass("uppercase");
   });
 
   it("모르는 리스크 등급이 와도 안전 쪽으로 그린다", () => {
