@@ -92,6 +92,7 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 - Copy, edit and delete buttons keep short names and are described (`aria-describedby`) by the reply or phrase they act on.
 - Field edges at 3:1 or more against the page, a pressed state on buttons and links, and small buttons 32px tall with a 44px pressable area (`.touch-target`).
 - Visible `focus-visible` rings, including on the relationship choices (their radios are `sr-only`), and a skip link to `#main`.
+- Motion (CSS only, `@starting-style`): the progress card fades in, finished stages pop in, the result cards rise 8px one after another and the score bars fill from the left; buttons scale to 0.98 when pressed. Under `prefers-reduced-motion` nothing moves, only opacity changes.
 - The analyze button is disabled only while an analysis runs. With nothing typed it says so and moves the focus to the input, and no request is sent.
 - `color-scheme: light dark`, `theme-color` per scheme, and an opaque background on native `<select>` for Windows dark mode.
 
