@@ -17,6 +17,9 @@ export const CATEGORY_LABELS: Record<string, string> = {
   CASUAL: "일상 대화",
 };
 
+/** 맨 위 판 아래의 칸. 같은 상자가 여섯 번 반복되지 않게 상자 대신 구분선으로 나눈다. */
+const SECTION = "border-t border-black/10 pt-6 dark:border-white/15";
+
 /** 개선 표현의 정중도 단계. 백엔드는 "standard" 또는 "highest" 를 준다. */
 export const SUGGESTION_LEVEL_LABELS: Record<string, string> = {
   standard: "기본",
@@ -60,7 +63,7 @@ export default function ResultView({
 
   return (
     <div className="result-enter space-y-6">
-      <section className="rounded-xl border border-black/10 p-6 dark:border-white/15">
+      <section className="rounded-2xl border border-black/10 p-6 sm:p-8 dark:border-white/15">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-baseline gap-3">
             <span className="text-5xl font-semibold tabular-nums">{result.totalScore ?? 0}</span>
@@ -84,7 +87,21 @@ export default function ResultView({
           </div>
         </div>
 
-        <div className="mt-6 space-y-3">
+        {result.sentiment?.honne && (
+          <div className="mt-8 space-y-4">
+            <h2 className="text-sm font-semibold">本音 / 建前</h2>
+            <HonneBlock label="本音 — 숨겨진 의도" body={result.sentiment.honne.trueIntent} lead />
+            <HonneBlock label="建前 — 표면적 의미" body={result.sentiment.honne.tatemae} />
+            {result.sentiment.honne.actionItem && (
+              <p className="rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5">
+                <span className="font-medium">권장 행동 </span>
+                {result.sentiment.honne.actionItem}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-8 space-y-3">
           <MetricBar label="정중도 (敬語)" value={result.metrics?.politeness ?? 0} max={METRIC_MAX.politeness} />
           <MetricBar label="간접성 (曖昧語)" value={result.metrics?.indirectness ?? 0} max={METRIC_MAX.indirectness} />
           <MetricBar label="에티켓 (쿠션어)" value={result.metrics?.etiquette ?? 0} max={METRIC_MAX.etiquette} />
@@ -101,24 +118,8 @@ export default function ResultView({
         )}
       </section>
 
-      {result.sentiment?.honne && (
-        <section className="rounded-xl border border-black/10 p-6 dark:border-white/15">
-          <h2 className="mb-4 text-sm font-semibold">本音 / 建前</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <HonneCard label="建前 — 표면적 의미" body={result.sentiment.honne.tatemae} muted />
-            <HonneCard label="本音 — 숨겨진 의도" body={result.sentiment.honne.trueIntent} />
-          </div>
-          {result.sentiment.honne.actionItem && (
-            <p className="mt-4 rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5">
-              <span className="font-medium">권장 행동 </span>
-              {result.sentiment.honne.actionItem}
-            </p>
-          )}
-        </section>
-      )}
-
       {(result.riskAnalysis?.redFlags?.length || result.riskAnalysis?.copingStrategy) && (
-        <section className="rounded-xl border border-black/10 p-6 dark:border-white/15">
+        <section className={SECTION}>
           <h2 className="mb-4 text-sm font-semibold">리스크 분석</h2>
           {result.riskAnalysis.redFlags && result.riskAnalysis.redFlags.length > 0 && (
             <ul className="mb-4 space-y-1.5">
@@ -137,7 +138,7 @@ export default function ResultView({
       )}
 
       {result.smartReplies && result.smartReplies.length > 0 && (
-        <section className="rounded-xl border border-black/10 p-6 dark:border-white/15">
+        <section className={SECTION}>
           <h2 className="mb-4 text-sm font-semibold">추천 답장</h2>
           <div className="space-y-4">
             {result.smartReplies.map((reply, index) => (
@@ -148,7 +149,7 @@ export default function ResultView({
       )}
 
       {result.suggestions && result.suggestions.length > 0 && (
-        <section className="rounded-xl border border-black/10 p-6 dark:border-white/15">
+        <section className={SECTION}>
           <h2 className="mb-4 text-sm font-semibold">개선된 표현</h2>
           <ul className="space-y-3">
             {result.suggestions.map((suggestion, index) => (
@@ -169,7 +170,7 @@ export default function ResultView({
       )}
 
       {result.feedback && (result.feedback.issues?.length || result.feedback.cultural_nuance) && (
-        <section className="rounded-xl border border-black/10 p-6 dark:border-white/15">
+        <section className={SECTION}>
           <h2 className="mb-4 text-sm font-semibold">피드백</h2>
           {result.feedback.issues && result.feedback.issues.length > 0 && (
             <ul className="mb-4 space-y-1.5">
@@ -247,11 +248,12 @@ function MetricBar({ label, value, max }: { label: string; value: number; max: n
   );
 }
 
-function HonneCard({ label, body, muted }: { label: string; body?: string; muted?: boolean }) {
+/** 本音 은 크게(lead), 建前 은 작고 흐리게. 판 안에 상자를 또 넣지 않으려고 왼쪽 선만 긋는다. */
+function HonneBlock({ label, body, lead }: { label: string; body?: string; lead?: boolean }) {
   return (
-    <div className={`rounded-lg border border-black/10 p-4 dark:border-white/15 ${muted ? "opacity-60" : ""}`}>
-      <div className="mb-2 text-xs font-medium opacity-60">{label}</div>
-      <p className="text-sm leading-relaxed">{body ?? "—"}</p>
+    <div className={`border-l-2 pl-4 ${lead ? "border-foreground" : "border-black/15 dark:border-white/20"}`}>
+      <div className="mb-1 text-xs font-medium opacity-60">{label}</div>
+      <p className={lead ? "text-lg font-medium leading-relaxed" : "text-sm leading-relaxed opacity-70"}>{body ?? "—"}</p>
     </div>
   );
 }
