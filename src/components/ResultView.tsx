@@ -59,7 +59,7 @@ export default function ResultView({
   const risk = RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE;
 
   return (
-    <div className="space-y-6">
+    <div className="result-enter space-y-6">
       <section className="rounded-xl border border-black/10 p-6 dark:border-white/15">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-baseline gap-3">
@@ -241,7 +241,7 @@ function MetricBar({ label, value, max }: { label: string; value: number; max: n
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-        <div className="h-full rounded-full bg-foreground" style={{ width: `${ratio}%` }} />
+        <div className="meter-fill h-full rounded-full bg-foreground" style={{ width: `${ratio}%` }} />
       </div>
     </div>
   );

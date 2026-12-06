@@ -30,7 +30,7 @@ export default function ProgressIndicator() {
   );
 
   return (
-    <div className="rounded-lg border border-black/10 bg-black/[0.02] p-5 dark:border-white/15 dark:bg-white/5">
+    <div className="fade-in rounded-lg border border-black/10 bg-black/[0.02] p-5 dark:border-white/15 dark:bg-white/5">
       <div className="mb-4 flex items-baseline justify-between">
         <span className="text-sm font-medium">분석 중</span>
         <span className="font-mono text-xs opacity-50">{elapsed}초</span>
@@ -45,7 +45,7 @@ export default function ProgressIndicator() {
             <li key={stage.label} className="flex items-center gap-3 text-sm">
               <span
                 aria-hidden
-                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
+                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] transition-colors duration-200 ${
                   done
                     ? "bg-foreground text-background"
                     : active
@@ -53,7 +53,7 @@ export default function ProgressIndicator() {
                       : "bg-black/10 dark:bg-white/10"
                 }`}
               >
-                {done ? "✓" : ""}
+                {done ? <span className="pop-in">✓</span> : ""}
               </span>
               <span className={done || active ? "" : "opacity-40"}>{stage.label}</span>
             </li>

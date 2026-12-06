@@ -5,6 +5,8 @@
   color-scheme: light dark;
   --background: #ffffff;
   --foreground: #171717;
+  /* 들어오고 반응하는 움직임은 빠르게 시작해서 부드럽게 멈춘다. 기본 ease-out 보다 강하다 */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
@@ -35,15 +37,121 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* 누르는 순간이 보이게 한다. 움직임을 줄인 설정에서는 색만 바뀐다 */
-button:not(:disabled):active,
-a:active {
-  opacity: 0.7;
+/* 누르는 순간이 보이게 한다. 버튼은 살짝 줄어들고, 움직임을 줄인 설정에서는 흐려지기만 한다.
+   base 층에 두어 버튼에 붙은 Tailwind 클래스가 이긴다. */
+@layer base {
+  a:active {
+    opacity: 0.7;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition-property: transform, opacity, color, background-color, border-color;
+      transition-duration: 160ms;
+      transition-timing-function: var(--ease-out-strong);
+    }
+
+    button:not(:disabled):active {
+      transform: scale(0.98);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button:not(:disabled):active {
+      opacity: 0.7;
+    }
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  button:not(:disabled):active {
-    transform: translateY(1px);
+/* 분석 중 카드: 바로 보여야 하므로 움직이지 않고 흐릿하게 나타나기만 한다 */
+.fade-in {
+  transition: opacity 200ms var(--ease-out-strong);
+}
+
+@starting-style {
+  .fade-in {
+    opacity: 0;
+  }
+}
+
+/* 끝난 단계의 표시 */
+.pop-in {
+  transition:
+    opacity 200ms var(--ease-out-strong),
+    transform 200ms var(--ease-out-strong);
+}
+
+@starting-style {
+  .pop-in {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* 결과 카드: 기다린 뒤 한꺼번에 튀어나오지 않게, 위에서부터 차례로 떠오른다.
+   간격은 일부러 고르지 않다(40, 70, 95, 115, 130ms). 앞의 것이 덜 끝나도 다음 것을 읽을 수 있다. */
+.result-enter > * {
+  transition:
+    opacity 250ms var(--ease-out-strong),
+    transform 250ms var(--ease-out-strong);
+}
+
+.result-enter > :nth-child(2) {
+  transition-delay: 40ms;
+}
+
+.result-enter > :nth-child(3) {
+  transition-delay: 70ms;
+}
+
+.result-enter > :nth-child(4) {
+  transition-delay: 95ms;
+}
+
+.result-enter > :nth-child(5) {
+  transition-delay: 115ms;
+}
+
+.result-enter > :nth-child(n + 6) {
+  transition-delay: 130ms;
+}
+
+@starting-style {
+  .result-enter > * {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 점수 막대: 결과마다 한 번뿐인 장면이라 왼쪽에서 차오르게 한다. 크기를 바꾸면 둥근 끝이 찌그러지므로 잘라 낸다 */
+.meter-fill {
+  /* 끝 값을 적어 둬야 전환된다(none 과 inset 사이는 전환되지 않는다) */
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 400ms var(--ease-out-strong) 150ms;
+}
+
+@starting-style {
+  .meter-fill {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* 움직임을 줄인 설정: 위치와 크기는 움직이지 않고, 이해를 돕는 흐려짐만 남긴다 */
+@media (prefers-reduced-motion: reduce) {
+  .result-enter > *,
+  .pop-in {
+    transition-property: opacity;
+  }
+
+  @starting-style {
+    .result-enter > *,
+    .pop-in {
+      transform: none;
+    }
+  }
+
+  .meter-fill {
+    transition: none;
   }
 }
 
