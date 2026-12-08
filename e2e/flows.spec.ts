@@ -11,6 +11,36 @@ function refusal(page: Page) {
 
 /** 사용자 흐름 전체. 브라우저 → route handler → 데이터 연결을 확인한다. */
 
+test.describe("넓은 화면", () => {
+  async function analyze(page: Page) {
+    await page.goto("/");
+    await page.getByRole("button", { name: /ご提案の件/ }).click();
+    await page.getByRole("button", { name: "분석하기" }).click();
+    await expect(page.getByRole("heading", { name: "추천 답장" })).toBeVisible();
+  }
+
+  test("1440 에서는 결과가 두 칸으로 나란히 놓인다", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await analyze(page);
+
+    const lead = await page.getByRole("heading", { name: "本音 / 建前" }).boundingBox();
+    const replies = await page.getByRole("heading", { name: "추천 답장" }).boundingBox();
+    // 오른쪽 칸은 왼쪽 칸보다 한참 오른쪽에서, 화면 위쪽부터 시작한다
+    expect(replies!.x).toBeGreaterThan(lead!.x + 400);
+    expect(replies!.y).toBeLessThan(lead!.y);
+  });
+
+  test("390 에서는 지금처럼 한 줄로 쌓인다", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await analyze(page);
+
+    const lead = await page.getByRole("heading", { name: "本音 / 建前" }).boundingBox();
+    const replies = await page.getByRole("heading", { name: "추천 답장" }).boundingBox();
+    expect(Math.abs(replies!.x - lead!.x)).toBeLessThan(40);
+    expect(replies!.y).toBeGreaterThan(lead!.y);
+  });
+});
+
 test.describe("분석", () => {
   test("예시 문장을 골라 분석하면 결과가 나온다", async ({ page }) => {
     await page.goto("/");
