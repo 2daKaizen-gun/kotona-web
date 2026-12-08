@@ -51,7 +51,6 @@ export function displayLabel(labels: Record<string, string>, value: string): str
 /** 배점: 정중도 40 / 간접성 30 / 에티켓 30 */
 const METRIC_MAX = { politeness: 40, indirectness: 30, etiquette: 30 } as const;
 
-/** 결과 전체. 이력 화면처럼 한 줄로 보여 줄 때 쓴다. */
 export default function ResultView({
   result,
   sample = false,
@@ -60,80 +59,65 @@ export default function ResultView({
   /** 예시 데이터 표시 */
   sample?: boolean;
 }) {
-  return (
-    <div className="result-enter space-y-6">
-      <ResultLead result={result} sample={sample} />
-      <ResultDetails result={result} />
-    </div>
-  );
-}
-
-/** 맨 위 판: 점수, 위험도, 本音/建前, 지표. 넓은 화면에서는 입력란 아래 왼쪽 칸에 놓인다. */
-export function ResultLead({ result, sample = false }: { result: NuanceResponse; sample?: boolean }) {
   const risk = RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE;
 
   return (
-    <section className="rounded-2xl border border-black/10 p-6 sm:p-8 dark:border-white/15">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-baseline gap-3">
-          <span className="text-5xl font-semibold tabular-nums">{result.totalScore ?? 0}</span>
-          <span className="text-lg opacity-40">/ 100</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {sample && (
-            <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1
-                             text-xs font-medium text-amber-800 dark:text-amber-200">
-              샘플
+    <div className="result-enter space-y-6">
+      <section className="rounded-2xl border border-black/10 p-6 sm:p-8 dark:border-white/15">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-baseline gap-3">
+            <span className="text-5xl font-semibold tabular-nums">{result.totalScore ?? 0}</span>
+            <span className="text-lg opacity-40">/ 100</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {sample && (
+              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1
+                               text-xs font-medium text-amber-800 dark:text-amber-200">
+                샘플
+              </span>
+            )}
+            {result.category && (
+              <span className="rounded-full border border-black/10 px-3 py-1 text-xs dark:border-white/15">
+                {CATEGORY_LABELS[result.category] ?? result.category}
+              </span>
+            )}
+            <span className={`rounded-full border px-3 py-1 text-xs font-medium ${risk.className}`}>
+              리스크 {risk.label}
             </span>
-          )}
-          {result.category && (
-            <span className="rounded-full border border-black/10 px-3 py-1 text-xs dark:border-white/15">
-              {CATEGORY_LABELS[result.category] ?? result.category}
-            </span>
-          )}
-          <span className={`rounded-full border px-3 py-1 text-xs font-medium ${risk.className}`}>
-            리스크 {risk.label}
-          </span>
+          </div>
         </div>
-      </div>
 
-      {result.sentiment?.honne && (
-        <div className="mt-8 space-y-4">
-          <h2 className="text-sm font-semibold">本音 / 建前</h2>
-          <HonneBlock label="本音 — 숨겨진 의도" body={result.sentiment.honne.trueIntent} lead />
-          <HonneBlock label="建前 — 표면적 의미" body={result.sentiment.honne.tatemae} />
-          {result.sentiment.honne.actionItem && (
-            <p className="rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5">
-              <span className="font-medium">권장 행동 </span>
-              {result.sentiment.honne.actionItem}
-            </p>
-          )}
+        {result.sentiment?.honne && (
+          <div className="mt-8 space-y-4">
+            <h2 className="text-sm font-semibold">本音 / 建前</h2>
+            <HonneBlock label="本音 — 숨겨진 의도" body={result.sentiment.honne.trueIntent} lead />
+            <HonneBlock label="建前 — 표면적 의미" body={result.sentiment.honne.tatemae} />
+            {result.sentiment.honne.actionItem && (
+              <p className="rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5">
+                <span className="font-medium">권장 행동 </span>
+                {result.sentiment.honne.actionItem}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-8 space-y-3">
+          <MetricBar label="정중도 (敬語)" value={result.metrics?.politeness ?? 0} max={METRIC_MAX.politeness} />
+          <MetricBar label="간접성 (曖昧語)" value={result.metrics?.indirectness ?? 0} max={METRIC_MAX.indirectness} />
+          <MetricBar label="에티켓 (쿠션어)" value={result.metrics?.etiquette ?? 0} max={METRIC_MAX.etiquette} />
         </div>
-      )}
 
-      <div className="mt-8 space-y-3">
-        <MetricBar label="정중도 (敬語)" value={result.metrics?.politeness ?? 0} max={METRIC_MAX.politeness} />
-        <MetricBar label="간접성 (曖昧語)" value={result.metrics?.indirectness ?? 0} max={METRIC_MAX.indirectness} />
-        <MetricBar label="에티켓 (쿠션어)" value={result.metrics?.etiquette ?? 0} max={METRIC_MAX.etiquette} />
-      </div>
+        {result.scoreAdjustments && result.scoreAdjustments.length > 0 && (
+          <ScoreAdjustments adjustments={result.scoreAdjustments} />
+        )}
 
-      {result.scoreAdjustments && result.scoreAdjustments.length > 0 && (
-        <ScoreAdjustments adjustments={result.scoreAdjustments} />
-      )}
+        {result.evaluation?.summary && (
+          <p className="mt-6 border-t border-black/10 pt-4 text-sm leading-relaxed dark:border-white/15">
+            {result.evaluation.summary}
+          </p>
+        )}
+      </section>
 
-      {result.evaluation?.summary && (
-        <p className="mt-6 border-t border-black/10 pt-4 text-sm leading-relaxed dark:border-white/15">
-          {result.evaluation.summary}
-        </p>
-      )}
-    </section>
-  );
-}
-
-/** 나머지 칸: 리스크 분석, 추천 답장, 개선 표현, 피드백. 감싸는 요소 없이 돌려주므로 부모가 간격과 등장을 정한다. */
-export function ResultDetails({ result }: { result: NuanceResponse }) {
-  return (
-    <>
       {(result.riskAnalysis?.redFlags?.length || result.riskAnalysis?.copingStrategy) && (
         <section className={SECTION}>
           <h2 className="mb-4 text-sm font-semibold">리스크 분석</h2>
@@ -203,7 +187,7 @@ export function ResultDetails({ result }: { result: NuanceResponse }) {
           )}
         </section>
       )}
-    </>
+    </div>
   );
 }
 

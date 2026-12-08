@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { NuanceResponse, RelationshipType } from "@/lib/backend";
 import { ANALYZE_TEXT_MAX } from "@/lib/limits";
 import { errorMessage, readJson } from "@/lib/read-json";
-import { ResultDetails, ResultLead, RISK_STYLES } from "./ResultView";
+import ResultView, { RISK_STYLES } from "./ResultView";
 import ProgressIndicator from "./ProgressIndicator";
 
 const RELATIONSHIPS: { value: RelationshipType; label: string; hint: string }[] = [
@@ -75,17 +75,10 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
   }
 
   return (
-    // 넓은 화면(1280px 이상)에 결과가 있으면 두 칸: 왼쪽에 입력과 맨 위 판, 오른쪽에 나머지.
-    // 바깥 폭(768px)을 양쪽으로 넓혀 최대 1152px 를 쓴다. 결과가 없거나 좁은 화면이면 지금처럼 한 줄.
-    <div
-      className={
-        result
-          ? "xl:mx-[calc(50%-min(36rem,50vw-2rem))] xl:grid xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-start xl:gap-12"
-          : undefined
-      }
-    >
-    <div className="space-y-8">
-      <form onSubmit={handleSubmit} className="space-y-5">
+    // 넓은 화면(1280px 이상)에서는 두 칸: 왼쪽에 입력(스크롤해도 따라옴), 오른쪽에 진행 상황과 결과.
+    // 좁은 화면에서는 지금처럼 한 줄로 쌓인다.
+    <div className="space-y-8 xl:grid xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-start xl:gap-12 xl:space-y-0">
+      <form onSubmit={handleSubmit} className="space-y-5 xl:sticky xl:top-6">
         <div>
           <label htmlFor="text" className="mb-2 block text-sm font-medium">
             분석할 일본어 문장
@@ -182,39 +175,37 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
         </button>
       </form>
 
-      {loading && <ProgressIndicator />}
+      <div className="space-y-8">
+        {loading && <ProgressIndicator />}
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-600
-                     dark:text-red-400"
-        >
-          {error}
-        </div>
-      )}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm text-red-600
+                       dark:text-red-400"
+          >
+            {error}
+          </div>
+        )}
 
-      {/* 결과는 20~30초 뒤에 나타나므로 화면낭독기에 끝났다는 것만 알린다 */}
-      <p aria-live="polite" className="sr-only">
-        {result
-          ? `분석이 끝났습니다. 총점 ${result.totalScore ?? 0}점, 리스크 등급 ${
-              (RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE).label
-            }.`
-          : ""}
-      </p>
+        {/* 결과는 20~30초 뒤에 나타나므로 화면낭독기에 끝났다는 것만 알린다 */}
+        <p aria-live="polite" className="sr-only">
+          {result
+            ? `분석이 끝났습니다. 총점 ${result.totalScore ?? 0}점, 리스크 등급 ${
+                (RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE).label
+              }.`
+            : ""}
+        </p>
 
-      {result && (
-        <div className="result-enter">
-          <ResultLead result={result} sample={demo} />
-        </div>
-      )}
-    </div>
+        {result && <ResultView result={result} sample={demo} />}
 
-    {result && (
-      <div className="result-enter mt-6 space-y-6 xl:mt-0">
-        <ResultDetails result={result} />
+        {/* 넓은 화면에서 결과 전에 오른쪽 칸이 비어 보이지 않게 */}
+        {!result && !loading && !error && (
+          <p className="hidden rounded-2xl border border-dashed border-black/15 p-8 text-sm leading-relaxed opacity-60 xl:block dark:border-white/20">
+            문장을 넣고 분석하면 점수와 本音·建前, 추천 답장이 여기에 나옵니다.
+          </p>
+        )}
       </div>
-    )}
     </div>
   );
 }

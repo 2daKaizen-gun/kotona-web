@@ -13,7 +13,7 @@ export default function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="mx-auto flex w-full max-w-3xl items-center gap-6 px-6 pt-8 text-sm">
+    <nav className="site-frame mx-auto flex w-full max-w-3xl items-center gap-6 px-6 pt-8 text-sm">
       <Link href="/" className="font-semibold tracking-tight">
         KOTONA
       </Link>

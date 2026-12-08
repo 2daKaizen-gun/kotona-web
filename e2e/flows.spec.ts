@@ -19,25 +19,29 @@ test.describe("넓은 화면", () => {
     await expect(page.getByRole("heading", { name: "추천 답장" })).toBeVisible();
   }
 
-  test("1440 에서는 결과가 두 칸으로 나란히 놓인다", async ({ page }) => {
+  test("1440 에서는 입력이 왼쪽, 결과가 오른쪽 위에 놓이고 메뉴도 같은 폭이다", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await analyze(page);
 
+    const field = await page.getByLabel("분석할 일본어 문장").boundingBox();
+    const submit = await page.getByRole("button", { name: "분석하기" }).boundingBox();
     const lead = await page.getByRole("heading", { name: "本音 / 建前" }).boundingBox();
-    const replies = await page.getByRole("heading", { name: "추천 답장" }).boundingBox();
-    // 오른쪽 칸은 왼쪽 칸보다 한참 오른쪽에서, 화면 위쪽부터 시작한다
-    expect(replies!.x).toBeGreaterThan(lead!.x + 400);
-    expect(replies!.y).toBeLessThan(lead!.y);
+    const brand = await page.getByRole("link", { name: "KOTONA", exact: true }).boundingBox();
+    // 결과는 오른쪽 칸, 첫 화면 안에서 시작한다
+    expect(lead!.x).toBeGreaterThan(field!.x + 400);
+    expect(lead!.y).toBeLessThan(submit!.y + submit!.height);
+    // 메뉴는 입력란과 같은 왼쪽 선에서 시작한다
+    expect(Math.abs(brand!.x - field!.x)).toBeLessThan(2);
   });
 
   test("390 에서는 지금처럼 한 줄로 쌓인다", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await analyze(page);
 
+    const submit = await page.getByRole("button", { name: "분석하기" }).boundingBox();
     const lead = await page.getByRole("heading", { name: "本音 / 建前" }).boundingBox();
-    const replies = await page.getByRole("heading", { name: "추천 답장" }).boundingBox();
-    expect(Math.abs(replies!.x - lead!.x)).toBeLessThan(40);
-    expect(replies!.y).toBeGreaterThan(lead!.y);
+    expect(Math.abs(lead!.x - submit!.x)).toBeLessThan(60);
+    expect(lead!.y).toBeGreaterThan(submit!.y);
   });
 });
 
