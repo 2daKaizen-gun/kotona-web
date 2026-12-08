@@ -11,6 +11,40 @@ function refusal(page: Page) {
 
 /** 사용자 흐름 전체. 브라우저 → route handler → 데이터 연결을 확인한다. */
 
+test.describe("넓은 화면", () => {
+  async function analyze(page: Page) {
+    await page.goto("/");
+    await page.getByRole("button", { name: /ご提案の件/ }).click();
+    await page.getByRole("button", { name: "분석하기" }).click();
+    await expect(page.getByRole("heading", { name: "추천 답장" })).toBeVisible();
+  }
+
+  test("1440 에서는 입력이 왼쪽, 결과가 오른쪽 위에 놓이고 메뉴도 같은 폭이다", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await analyze(page);
+
+    const field = await page.getByLabel("분석할 일본어 문장").boundingBox();
+    const submit = await page.getByRole("button", { name: "분석하기" }).boundingBox();
+    const lead = await page.getByRole("heading", { name: "本音 / 建前" }).boundingBox();
+    const brand = await page.getByRole("link", { name: "KOTONA", exact: true }).boundingBox();
+    // 결과는 오른쪽 칸, 첫 화면 안에서 시작한다
+    expect(lead!.x).toBeGreaterThan(field!.x + 400);
+    expect(lead!.y).toBeLessThan(submit!.y + submit!.height);
+    // 메뉴는 입력란과 같은 왼쪽 선에서 시작한다
+    expect(Math.abs(brand!.x - field!.x)).toBeLessThan(2);
+  });
+
+  test("390 에서는 지금처럼 한 줄로 쌓인다", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await analyze(page);
+
+    const submit = await page.getByRole("button", { name: "분석하기" }).boundingBox();
+    const lead = await page.getByRole("heading", { name: "本音 / 建前" }).boundingBox();
+    expect(Math.abs(lead!.x - submit!.x)).toBeLessThan(60);
+    expect(lead!.y).toBeGreaterThan(submit!.y);
+  });
+});
+
 test.describe("분석", () => {
   test("예시 문장을 골라 분석하면 결과가 나온다", async ({ page }) => {
     await page.goto("/");

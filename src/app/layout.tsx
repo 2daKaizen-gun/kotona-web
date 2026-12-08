@@ -45,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {DEMO_MODE && <DemoBanner />}
         <SiteNav />
         {children}
-        <footer className="mx-auto mt-auto w-full max-w-3xl px-6 pb-10">
+        <footer className="site-frame mx-auto mt-auto w-full max-w-3xl px-6 pb-10">
           <div className="border-t border-black/10 pt-6 text-xs opacity-40 dark:border-white/15">
             분석 엔진: Spring Boot + Gemini (비공개 저장소)
           </div>

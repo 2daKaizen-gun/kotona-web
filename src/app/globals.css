@@ -167,3 +167,11 @@ body {
   position: absolute;
   inset: -0.375rem 0;
 }
+
+/* 분석 화면은 넓은 화면에서 두 칸(최대 1152px)을 쓰므로 메뉴와 꼬리말도 같은 폭에 맞춘다.
+   층(layer) 밖에 두어 max-w-3xl 유틸리티보다 앞선다. */
+@media (width >= 80rem) {
+  body:has(main.wide-page) .site-frame {
+    max-width: 72rem;
+  }
+}
