@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { NuanceResponse, RelationshipType } from "@/lib/backend";
 import { ANALYZE_TEXT_MAX } from "@/lib/limits";
 import { errorMessage, readJson } from "@/lib/read-json";
-import ResultView, { RISK_STYLES } from "./ResultView";
+import { ResultDetails, ResultLead, RISK_STYLES } from "./ResultView";
 import ProgressIndicator from "./ProgressIndicator";
 
 const RELATIONSHIPS: { value: RelationshipType; label: string; hint: string }[] = [
@@ -75,6 +75,15 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
   }
 
   return (
+    // 넓은 화면(1280px 이상)에 결과가 있으면 두 칸: 왼쪽에 입력과 맨 위 판, 오른쪽에 나머지.
+    // 바깥 폭(768px)을 양쪽으로 넓혀 최대 1152px 를 쓴다. 결과가 없거나 좁은 화면이면 지금처럼 한 줄.
+    <div
+      className={
+        result
+          ? "xl:mx-[calc(50%-min(36rem,50vw-2rem))] xl:grid xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-start xl:gap-12"
+          : undefined
+      }
+    >
     <div className="space-y-8">
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
@@ -194,7 +203,18 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
           : ""}
       </p>
 
-      {result && <ResultView result={result} sample={demo} />}
+      {result && (
+        <div className="result-enter">
+          <ResultLead result={result} sample={demo} />
+        </div>
+      )}
+    </div>
+
+    {result && (
+      <div className="result-enter mt-6 space-y-6 xl:mt-0">
+        <ResultDetails result={result} />
+      </div>
+    )}
     </div>
   );
 }
