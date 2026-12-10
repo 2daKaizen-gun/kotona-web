@@ -78,7 +78,7 @@ describe("HistoryList", () => {
     await userEvent.click(await screen.findByText(DEMO_HISTORY_SUMMARIES[0].userInput!));
 
     // 저장된 JSON 안의 값이 화면에 나와야 한다
-    expect(await screen.findByText("73")).toBeInTheDocument();
+    expect(await screen.findByText("76")).toBeInTheDocument();
   });
 
   it("접었다 다시 펴도 상세를 다시 부르지 않는다", async () => {
@@ -87,7 +87,7 @@ describe("HistoryList", () => {
     const row = await screen.findByText(DEMO_HISTORY_SUMMARIES[0].userInput!);
 
     await userEvent.click(row);
-    await screen.findByText("73");
+    await screen.findByText("76");
     await userEvent.click(row);
     await userEvent.click(row);
 

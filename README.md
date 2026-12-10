@@ -70,7 +70,7 @@ It is an explicit flag, not an automatic fallback. Falling back when the backend
 
 `KOTONA_DEMO` is read at build time for the prerendered pages. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-Three of the fixtures were recorded before `scoreAdjustments` existed. The fourth (try 「資料をご確認のうえ、ご返信をお願いいたします。」) shows the score adjustments on the result card.
+All four fixtures were recorded on 2026-12-10 through the current backend, as messages to an external contact. Two show score adjustments on the result card: the soft rejection (indirectness 25 → 20) and 「資料をご確認のうえ、ご返信をお願いいたします。」 (etiquette 20 → 10, indirectness 20 → 15).
 
 ## About the score
 

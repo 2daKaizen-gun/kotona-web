@@ -107,7 +107,7 @@ describe("AnalyzeForm", () => {
     await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
     await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-    expect(await screen.findByText("73")).toBeInTheDocument();
+    expect(await screen.findByText("76")).toBeInTheDocument();
   });
 
   it("결과가 오면 화면낭독기에 끝났다고 알린다", async () => {
@@ -118,7 +118,7 @@ describe("AnalyzeForm", () => {
     await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
     await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-    expect(await screen.findByText(/^분석이 끝났습니다\. 총점 73점, 리스크/)).toHaveAttribute("aria-live", "polite");
+    expect(await screen.findByText(/^분석이 끝났습니다\. 총점 76점, 리스크/)).toHaveAttribute("aria-live", "polite");
   });
 
   it("백엔드가 준 오류 문구를 그대로 읽힌다", async () => {

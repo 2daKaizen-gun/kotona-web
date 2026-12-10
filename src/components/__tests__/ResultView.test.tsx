@@ -12,7 +12,7 @@ describe("ResultView", () => {
   it("점수와 리스크 등급을 보여 준다", () => {
     render(<ResultView result={full} />);
 
-    expect(screen.getByText("73")).toBeInTheDocument();
+    expect(screen.getByText("76")).toBeInTheDocument();
     expect(screen.getByText(/리스크 주의/)).toBeInTheDocument();
   });
 
@@ -20,8 +20,8 @@ describe("ResultView", () => {
     // 35/40 을 35 로만 쓰면 얼마나 좋은 점수인지 알 수 없다
     render(<ResultView result={full} />);
 
-    expect(screen.getByText("35 / 40")).toBeInTheDocument();
-    expect(screen.getByText("23 / 30")).toBeInTheDocument();
+    expect(screen.getByText("38 / 40")).toBeInTheDocument();
+    expect(screen.getByText("20 / 30")).toBeInTheDocument();
   });
 
   it("本音과 建前를 나란히 보여 준다", () => {
