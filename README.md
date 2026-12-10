@@ -6,6 +6,8 @@ Next.js 16 (App Router) · TypeScript 6 · Tailwind CSS 4
 
 Live: https://kotona-web.vercel.app/ — runs in [demo mode](#demo-mode) because the backend is not hosted. Results there are recorded samples, and every page says so.
 
+![The analyze page at 1440px in demo mode: the form on the left, the score, 本音 / 建前 and metrics on the right](docs/analyze-wide.png)
+
 ## Getting started
 
 Start the backend first.
@@ -70,7 +72,7 @@ It is an explicit flag, not an automatic fallback. Falling back when the backend
 
 `KOTONA_DEMO` is read at build time for the prerendered pages. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-Three of the fixtures were recorded before `scoreAdjustments` existed. The fourth (try 「資料をご確認のうえ、ご返信をお願いいたします。」) shows the score adjustments on the result card.
+All four fixtures were recorded on 2026-12-10 through the current backend, as messages to an external contact. Two show score adjustments on the result card: the soft rejection (indirectness 25 → 20) and 「資料をご確認のうえ、ご返信をお願いいたします。」 (etiquette 20 → 10, indirectness 20 → 15).
 
 ## About the score
 

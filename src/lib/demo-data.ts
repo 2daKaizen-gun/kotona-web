@@ -15,66 +15,78 @@ import type {
 
 /** 사외에 보낸 완곡한 보류 */
 const SOFT_REJECTION = {
-  totalScore: 73,
+  totalScore: 76,
   category: "EMAIL",
-  metrics: { politeness: 35, indirectness: 23, etiquette: 15 },
+  metrics: {
+    politeness: 38,
+    indirectness: 20,
+    etiquette: 18,
+  },
   evaluation: {
-    summary:
-      "경어 표현은 문법적으로 바르지만, 구체적인 검토 기한이나 후속 조치에 대한 언급이 없어 비즈니스상 완곡한 거절(소프트 리젝션)일 가능성이 있습니다.",
+    summary: "사외 고객사가 제안을 받은 후 구체적인 기한 없이 '사내 검토'를 이유로 답보 상태에 두는 전형적인 완곡 표현입니다.",
     keigo_check: true,
     cushion_phrase_check: false,
   },
   feedback: {
     issues: [
-      "검토 기한이나 회신 일정에 대한 언급이 없습니다.",
-      "쿠션어나 정중한 감사 표현이 생략되어 단순 보류 답변으로 느껴질 수 있습니다.",
+      "검토 결과를 알려줄 기한(Next Step)이 명시되어 있지 않습니다.",
+      "제안 내용에 대한 긍정적인 피드백이나 관심 표명이 결여되어 있습니다.",
     ],
-    cultural_nuance:
-      "일본 비즈니스에서 '検討させていただきます'는 긍정적 검토보다 완곡한 거절로 쓰이는 경우가 많습니다. 기한을 함께 묻지 않으면 그대로 흐지부지되기 쉽습니다.",
+    cultural_nuance: "일본 비즈니스 문화에서 구체적인 일정이 동반되지 않은 '社内で検討させていただきます(사내에서 검토하겠습니다)'는 긍정적인 신호라기보다는 당장의 결정을 피하거나 소프트하게 거절하기 위한 문구로 사용되는 경우가 많습니다.",
   },
   suggestions: [
-    { text: "ご提案の件、社内で前向きに検討させていただきます。", level: "standard" },
     {
-      text: "ご提案の件、社内で検討のうえ、今週中に改めてご連絡差し上げます。",
+      text: "ご提案の件、社内にて検討のうえ、来週中を目処に改めてご連絡いたします。",
+      level: "standard",
+    },
+    {
+      text: "ご提案をいただき誠にありがとうございます。内容を拝見し、社内にて慎重に検討のうえ、〇月〇日までに進捗をご報告申し上げます。",
       level: "highest",
     },
   ],
   sentiment: {
     polarity: "Neutral",
-    confidence: 0.85,
+    confidence: 0.95,
     honne: {
-      tatemae: "제안해주신 내용은 내부에서 잘 검토해보겠습니다.",
-      trueIntent: "현재로서는 채택할 의사가 크지 않으며, 우선순위에서 밀려 있거나 보류하고 싶습니다.",
-      actionItem:
-        "답변을 무작정 기다리기보다는 추가 논의나 피드백을 받을 수 있도록 기한 확인 및 대안 제안 메일을 송부하세요.",
+      tatemae: "제안해주신 소중한 내용을 사내에서 신중하게 검토해 보겠습니다.",
+      trueIntent: "현재로서는 적극적으로 추진할 의사가 적으며, 유보하거나 자연스럽게 유야무야 넘어가려는 가능성이 높습니다.",
+      actionItem: "상대방에게 부담을 주지 않는 선에서 검토 완료 희망 시점을 묻거나 추가 정보 제공을 제안하세요.",
     },
   },
   riskAnalysis: {
     riskLevel: "CAUTION",
-    redFlags: ["'검토(検討)' 시그널 감지"],
-    copingStrategy:
-      "수동적으로 답변을 기다리기보다는 검토에 필요한 대략적인 일정(기한)을 정중히 묻거나, 제안 내용 수정 및 추가 안내가 가능함을 전달하는 것이 좋습니다.",
+    redFlags: [
+      "'검토(検討)' 시그널 감지",
+      "구체적인 검토 마감일 미제시",
+      "추후 연락 일정에 대한 언급 부재",
+    ],
+    copingStrategy: "수동적으로 결과를 기다리기보다는 며칠 후 자연스럽게 검토 기한을 확인하거나, 의사결정을 도울 수 있는 추가 자료 및 보완안을 선제적으로 제공하는 것이 좋습니다.",
   },
+  scoreAdjustments: [
+    {
+      metric: "indirectness",
+      before: "25",
+      after: "20",
+      reason: "완곡 어미(〜でしょうか 등)가 쓰이지 않아 감점했습니다.",
+    },
+  ],
   smartReplies: [
     {
       scenario: "Clarification",
-      content:
-        "ご検討いただき誠にありがとうございます。差し支えございませんでしたら、いつ頃を目処にご回答をいただけそうか、おおよそのスケジュールをお聞かせいただけますでしょうか。",
-      description: "상대방의 실제 의도와 일정을 확인하기 위해 검토 완료 예상 시점을 정중히 묻는 질문입니다.",
+      content: "ご検討いただきありがとうございます。恐れ入りますが、いつ頃を目処にご連絡をいただけそうでしょうか。もし追加の資料が必要でしたら、いつでもお申し付けください。",
+      description: "검토 완료 예상 시점을 정중하게 확인하고 추가 자료 지원 의사를 밝혀 반응을 유도합니다.",
       nuanceLevel: "Standard",
     },
     {
       scenario: "Soft Acceptance",
-      content:
-        "承知いたしました。ご検討のほど、何卒よろしくお願い申し上げます。ご不明な点がございましたら、いつでもお申し付けください。",
-      description: "압박하지 않으면서 문을 열어 두는 답장입니다. 관계를 해치지 않고 후속 연락의 여지를 남깁니다.",
+      content: "ご検討のほどよろしくお願い申し上げます。ご多忙中とは存じますが、何かご質問などございましたら、いつでもお気軽にご連絡くださいませ。良いお返事をお待ちしております。",
+      description: "상대방의 사내 검토 절차를 정중히 받아들이며 부담 없이 질문할 수 있도록 유도합니다.",
       nuanceLevel: "Soft",
     },
     {
       scenario: "Counter-proposal",
-      content:
-        "ご検討ありがとうございます。もしご懸念の点がございましたら、条件を調整したうえで改めてご提案させていただくことも可能です。",
-      description: "거절 가능성을 전제로 대안을 먼저 제시해, 논의를 끝내지 않고 이어 가는 전략입니다.",
+      content: "ご検討いただき誠にありがとうございます。ご検討の際、ご予算やスケジュールに合わせた別プランのご提示も可能でございます。もしよろしければ、追加の補足資料をお送りいたしましょうか。",
+      description: "검토 시 걸림돌이 될 수 있는 요소(예산·일정)를 완화할 수 있는 대안 및 추가 자료 제출을 제안합니다.",
       nuanceLevel: "Firm",
     },
   ],
@@ -82,60 +94,69 @@ const SOFT_REJECTION = {
 
 /** 사외에 반말 */
 const TOO_CASUAL = {
-  totalScore: 20,
-  category: "EMAIL",
-  metrics: { politeness: 10, indirectness: 10, etiquette: 0 },
+  totalScore: 25,
+  category: "CASUAL",
+  metrics: {
+    politeness: 10,
+    indirectness: 10,
+    etiquette: 5,
+  },
   evaluation: {
-    summary:
-      "경어가 전혀 사용되지 않았습니다. 사외 상대에게는 그대로 보낼 수 없는 수준의 표현입니다.",
+    summary: "사외(EXTERNAL) 비즈니스 관계에서 'よろしく'만 사용하는 것은 지나치게 비격식적이며 무례하게 느껴질 수 있습니다. 정중한 경어 표현으로 수정이 필요합니다.",
     keigo_check: false,
     cushion_phrase_check: false,
   },
   feedback: {
     issues: [
-      "경어(敬語)가 사용되지 않았습니다.",
-      "쿠션어가 없어 일방적인 통보로 읽힙니다.",
-      "인사·맺음말이 없어 메일로서의 형식을 갖추지 못했습니다.",
+      "사외 관계자에게 사용하기에는 너무 반말에 가까운 비격식 표현입니다.",
+      "쿠션어나 정중한 어미(〜お願いいたします)가 누락되었습니다.",
     ],
-    cultural_nuance:
-      "'よろしく'는 친한 사이의 구어입니다. 사외 상대에게 쓰면 예의를 모르는 사람으로 인식될 수 있습니다.",
+    cultural_nuance: "일본 비즈니스 문화에서 사외 파트너나 고객사에게 'よろしく'라고만 전달하는 것은 반말에 가까운 표현입니다. 신뢰 관계 형성을 위해서는 상대방의 입장을 고려한 올바른 경어(丁寧語/謙譲語)를 사용하는 것이 필수적입니다.",
   },
   suggestions: [
-    { text: "よろしくお願いいたします。", level: "standard" },
-    { text: "何卒よろしくお願い申し上げます。", level: "highest" },
+    {
+      text: "今後ともよろしくお願いいたします。",
+      level: "standard",
+    },
+    {
+      text: "何卒よろしくお願い申し上げます。",
+      level: "highest",
+    },
   ],
   sentiment: {
     polarity: "Neutral",
-    confidence: 0.92,
+    confidence: 0.95,
     honne: {
       tatemae: "잘 부탁합니다.",
-      trueIntent: "특별한 의도는 없으나, 상대와의 거리감을 고려하지 않은 표현입니다.",
-      actionItem: "사외 상대에게는 정중체로 바꿔 다시 보내세요.",
+      trueIntent: "가볍고 친근하게 인사를 전달하고자 하는 마음.",
+      actionItem: "사외 비즈니스 매너에 맞게 정중한 표현으로 수정하여 전달하세요.",
     },
   },
   riskAnalysis: {
     riskLevel: "SAFE",
-    redFlags: [],
-    copingStrategy: "내용 자체에 위험 신호는 없습니다. 표현의 정중도만 올리면 됩니다.",
+    redFlags: [
+      "사외 상대에게 지나치게 비격식적인 표현 사용으로 인한 비즈니스 신뢰도 하락 위험",
+    ],
+    copingStrategy: "사외 대상 소통 시에는 반드시 'よろしくお願いいたします' 또는 '何卒よろしくお願い申し上げます'와 같이 격식을 갖춘 표현을 사용하세요.",
   },
+  scoreAdjustments: [],
   smartReplies: [
     {
       scenario: "Clarification",
-      content: "お世話になっております。本件につきまして、何卒よろしくお願いいたします。",
-      description: "가장 기본적인 정중체로 바꾼 형태입니다. 사외 메일의 최소 기준입니다.",
+      content: "こちらこそ、よろしくお願いいたします。具体的な進め方についてご希望の日程などはございますでしょうか。",
+      description: "상대방의 인사 응대와 더불어 구체적인 일정 및 진행 방식을 확인하는 정중한 답장입니다.",
       nuanceLevel: "Standard",
     },
     {
       scenario: "Soft Acceptance",
-      content: "お忙しいところ恐縮ですが、何卒よろしくお願い申し上げます。",
-      description: "쿠션어를 앞에 두어 상대의 부담을 배려하는 형태입니다.",
+      content: "ご連絡いただきありがとうございます。引き続き、どうぞよろしくお願いいたします。",
+      description: "상대방의 인사를 무난하고 자연스럽게 받아들이는 표현입니다.",
       nuanceLevel: "Soft",
     },
     {
       scenario: "Counter-proposal",
-      content:
-        "お世話になっております。本件、ご対応いただけますと幸いです。ご都合をお聞かせいただけますでしょうか。",
-      description: "부탁에 그치지 않고 상대의 사정을 묻는 형태로, 회신을 이끌어냅니다.",
+      content: "お忙しいところご連絡ありがとうございます。円滑な進行のため、まずは一度お打ち合わせの機会をいただけますと幸いです。",
+      description: "향후 협의를 원활하게 진행하기 위해 미팅을 먼저 제안하는 정중한 답장입니다.",
       nuanceLevel: "Firm",
     },
   ],
@@ -143,141 +164,150 @@ const TOO_CASUAL = {
 
 /** 쿠션어와 완곡 어미가 있는 정중한 의뢰 */
 const POLITE_REQUEST = {
-  totalScore: 92,
+  totalScore: 95,
   category: "EMAIL",
-  metrics: { politeness: 38, indirectness: 27, etiquette: 27 },
+  metrics: {
+    politeness: 38,
+    indirectness: 27,
+    etiquette: 30,
+  },
   evaluation: {
-    summary:
-      "쿠션어와 완곡 어미가 모두 갖춰진 모범적인 의뢰 표현입니다. 사외 메일에 그대로 사용할 수 있습니다.",
+    summary: "쿠션어('お手数ですが')를 적절히 활용하여 상대방에게 정중하게 확인을 요청하는 대외용 비즈니스 표현입니다.",
     keigo_check: true,
     cushion_phrase_check: true,
   },
   feedback: {
     issues: [],
-    cultural_nuance:
-      "'お手数ですが'로 상대의 수고를 먼저 인정하고, 'いただけますでしょうか'로 선택권을 넘기는 구조입니다. 일본 비즈니스 의뢰문의 표준형입니다.",
+    cultural_nuance: "일본 비즈니스 문화에서는 상대방에게 확인이나 작업을 요청할 때 'お手数ですが(번거로우시겠지만)'와 같은 쿠션어를 전두에 배치하여 부탁의 부담을 줄이는 것이 일반적입니다.",
   },
   suggestions: [
-    { text: "お手数をおかけしますが、ご確認いただけますと幸いです。", level: "standard" },
-    { text: "お忙しいところ恐縮ですが、ご確認賜りますようお願い申し上げます。", level: "highest" },
+    {
+      text: "お忙しいところ恐縮ですが、ご確認のほどよろしくお願いいたします。",
+      level: "standard",
+    },
+    {
+      text: "大変お手数をおかけいたしますが、ご確認いただけますと幸いに存じます。",
+      level: "highest",
+    },
   ],
   sentiment: {
-    polarity: "Positive",
-    confidence: 0.88,
+    polarity: "Neutral",
+    confidence: 0.95,
     honne: {
-      tatemae: "번거로우시겠지만 확인 부탁드립니다.",
-      trueIntent: "표면과 본심이 일치합니다. 숨은 의도가 없는 정중한 의뢰입니다.",
-      actionItem: "그대로 보내셔도 됩니다.",
+      tatemae: "번거로우시겠지만 확인해 주실 수 있으실까요?",
+      trueIntent: "해당 내용을 확인하고 답변을 주셨으면 합니다.",
+      actionItem: "상대방의 확인 결과를 기다리거나, 일정이 급한 경우 희망 확인 기한을 정중히 제시합니다.",
     },
   },
   riskAnalysis: {
     riskLevel: "SAFE",
     redFlags: [],
-    copingStrategy: "위험 신호가 없습니다. 회신을 기다리시면 됩니다.",
+    copingStrategy: "상대방에게 확인을 요청하는 정중한 메시지이므로 리스크는 없습니다. 기한이 지정되어 있지 않으므로, 급한 건이라면 희망하는 확인 기한을 정중히 덧붙이는 것이 좋습니다.",
   },
+  scoreAdjustments: [],
   smartReplies: [
     {
       scenario: "Clarification",
-      content: "ご確認の期日について、ご希望がございましたらお知らせください。",
-      description: "기한을 함께 전달해 상대가 우선순위를 정하기 쉽게 만듭니다.",
+      content: "ご連絡いただきありがとうございます。恐れ入りますが、確認の期限などご希望はございますでしょうか。",
+      description: "상대방이 희망하는 확인 기한을 물어보고 일정 우선순위를 파악하기 위한 답장입니다.",
       nuanceLevel: "Standard",
     },
     {
       scenario: "Soft Acceptance",
-      content: "お手すきの際にご確認いただけますと幸いです。",
-      description: "급하지 않음을 전해 상대의 부담을 덜어 주는 형태입니다.",
-      nuanceLevel: "Soft",
+      content: "ご連絡いただきありがとうございます。承知いたしました。確認のうえ、改めてご連絡申し上げます。",
+      description: "확인 요청을 수락하고 확인 후 차후 연락을 약속하는 답장입니다.",
+      nuanceLevel: "Standard",
     },
     {
       scenario: "Counter-proposal",
-      content: "もしご確認が難しいようでしたら、こちらで進めさせていただいてもよろしいでしょうか。",
-      description: "상대가 응답하지 못할 경우의 대안을 함께 제시해 일이 멈추지 않게 합니다.",
-      nuanceLevel: "Firm",
+      content: "ご連絡ありがとうございます。あいにくただいま確認に時間を要しております。○日までに折り返しご連絡する形でもよろしいでしょうか。",
+      description: "즉시 확인이 어려운 경우 대안 기한을 제시하며 양해를 구하는 답장입니다.",
+      nuanceLevel: "Soft",
     },
   ],
 } satisfies NuanceResponse;
 
 /** 쿠션어 없는 직접 의뢰. 규칙이 에티켓과 간접성을 깎은 내역(scoreAdjustments)이 실린 예시 */
 const DIRECT_REQUEST = {
-  totalScore: 65,
+  totalScore: 63,
   category: "EMAIL",
   metrics: {
-    politeness: 40,
+    politeness: 38,
     indirectness: 15,
-    etiquette: 10
+    etiquette: 10,
   },
   evaluation: {
-    summary: "경어 표현은 정확하고 정중하지만, 사외 거래처를 대상으로 할 때 쿠션어가 생략되어 있어 다소 단정적인 요청으로 전달될 위험이 있습니다.",
+    summary: "사외 파트너사 또는 고객사에 자료 검토 및 답신을 요청하는 문장입니다. 경어 표현은 문법적으로 올바르나, 쿠션어가 누락되어 다소 일방적인 요청으로 느껴질 위험이 있습니다.",
     keigo_check: true,
-    cushion_phrase_check: false
+    cushion_phrase_check: false,
   },
   feedback: {
     issues: [
-      "쿠션어(お手数ですが 등)가 빠져 있어 어조가 약간 딱딱하게 느껴질 수 있습니다.",
-      "회신 희망 기한이 명시되어 있지 않아 상대방의 답변이 지연될 가능성이 있습니다."
+      "'お手数ですが', 'お忙しいところ恐れ入りますが'와 같은 쿠션어가 누락되어 있습니다.",
+      "희망하는 답변 기한(데드라인)이 명시되어 있지 않아 상대방이 업무 우선순위를 정하기 어려울 수 있습니다.",
     ],
-    cultural_nuance: "일본의 사외 비즈니스 커뮤니케이션에서는 요청 사항을 전달할 때 'お手数をおかけいたしますが(번거로우시겠지만)', 'お忙しいところ恐縮ですが(바쁘신 와중에 죄송하지만)'와 같은 쿠션어를 문두에 사용하는 것이 바람직합니다. 쿠션어가 없으면 일방적인 지시나 배려 부족으로 비칠 수 있습니다."
+    cultural_nuance: "일본 비즈니스 환경에서 사외 관계자에게 확인 및 답신을 요청할 때, cushion phrase(쿠션어) 없이 요청만 전하면 지시적이거나 경직된 인상을 줄 수 있습니다. 'お忙しいところ恐れ入りますが(바쁘시겠지만 죄송합니다만)'와 같은 표현을 문두에 배치하면 한층 완곡하고 격식 갖춘 커뮤니케이션이 됩니다.",
   },
   suggestions: [
     {
-      text: "お手数をおかけいたしますが、資料をご確認のうえ、ご返信いただけますと幸いです。",
-      level: "standard"
+      text: "お手数ですが、資料をご確認のうえ、ご返信をいただけますと幸いです。",
+      level: "standard",
     },
     {
-      text: "大変お忙しいところ恐縮でございますが、資料をご確認のうえ、ご返信を賜りますようお願い申し上げます。",
-      level: "highest"
-    }
+      text: "お忙しいところ恐れ入りますが、添付の資料をご確認のうえ、ご返信くださいますようお願い申し上げます。",
+      level: "highest",
+    },
   ],
   sentiment: {
     polarity: "Neutral",
     confidence: 0.95,
     honne: {
       tatemae: "자료를 확인하신 후 답신을 부탁드립니다.",
-      trueIntent: "보낸 자료를 신속히 검토하고 이에 대한 답변이나 진행 여부를 알려주기를 원합니다.",
-      actionItem: "쿠션어와 회신 희망 기한을 보완하여 정중하게 보낼 것을 권장합니다."
-    }
+      trueIntent: "전달한 자료를 확인하고 조속히 피드백이나 답변을 전달해 주기를 바랍니다.",
+      actionItem: "쿠션어 및 희망 답신 기한을 보완하여 부드럽고 명확한 요청문으로 전달하세요.",
+    },
   },
   riskAnalysis: {
     riskLevel: "SAFE",
     redFlags: [
-      "회신 기한 미지정으로 인한 처리 지연 가능성"
+      "쿠션어 부재로 인한 다소 직접적이고 단정적인 요청 뉘앙스",
     ],
-    copingStrategy: "쿠션어를 추가하여 완곡하게 요청하고, 필요하다면 회신 희망 일자를 함께 명시하여 상대방의 빠른 답변을 정중하게 유도하세요."
+    copingStrategy: "문두에 정중한 쿠션어를 추가하고, 필요하다면 답변 희망 기한을 명시하여 발신자의 예의와 업무 효율성을 모두 챙기는 것이 좋습니다.",
   },
   scoreAdjustments: [
     {
       metric: "etiquette",
       before: "20",
       after: "10",
-      reason: "쿠션어(お手数ですが・恐れ入りますが 등)가 쓰이지 않아 감점했습니다."
+      reason: "쿠션어(お手数ですが・恐れ入りますが 등)가 쓰이지 않아 감점했습니다.",
     },
     {
       metric: "indirectness",
       before: "20",
       after: "15",
-      reason: "완곡 어미(〜でしょうか 등)가 쓰이지 않아 감점했습니다."
-    }
+      reason: "완곡 어미(〜でしょうか 등)가 쓰이지 않아 감점했습니다.",
+    },
   ],
   smartReplies: [
     {
       scenario: "Clarification",
-      content: "資料をお送りいただきありがとうございます。内容につきましてご不明な点などがございましたら、お気軽にお申し付けください。",
-      description: "상대방이 자료 검토 중 문의 사항을 편하게 물어볼 수 있도록 유도하는 확인 답장입니다.",
-      nuanceLevel: "Standard"
+      content: "資料をお送りいただきありがとうございます。確認にあたり、いつ頃までにご返信すればよろしいか、ご希望の期日をお教えいただけますでしょうか。",
+      description: "확인 후 답신의 희망 기한을 물어보고 업무 우선순위를 파악하기 위한 정중한 확인 답장입니다.",
+      nuanceLevel: "Standard",
     },
     {
       scenario: "Soft Acceptance",
-      content: "ご連絡いただきありがとうございます。資料を確認のうえ、改めてご連絡申し上げます。",
-      description: "자료를 수신했음을 알리고 검토 후 조만간 답신하겠다는 의사를 전달하는 수락 답장입니다.",
-      nuanceLevel: "Soft"
+      content: "資料を受領いたしました。内容を確認のうえ、取り急ぎ本日中に改めてご連絡申し上げます。",
+      description: "자료 수신 확인과 함께 조속히 검토하여 답변하겠다는 의사를 전달하는 부드러운 수락 답장입니다.",
+      nuanceLevel: "Soft",
     },
     {
       scenario: "Counter-proposal",
-      content: "ご連絡いただきありがとうございます。資料を確認し、〇月〇日（木）までに改めてご回答差し上げてもよろしいでしょうか。",
-      description: "자료 검토 및 회신 일정을 구체적으로 제안하여 업무 기한을 분명히 하는 역제안 답장입니다.",
-      nuanceLevel: "Firm"
-    }
-  ]
+      content: "資料をお送りいただきありがとうございます。ただいま業務が立て込んでおりまして、ご確認のご返信が来週月曜日となってしまいますが、よろしいでしょうか。",
+      description: "당장 검토가 어려운 상황일 때, 구체적인 대체 일정을 제시하며 양해를 구하는 역제안 답장입니다.",
+      nuanceLevel: "Firm",
+    },
+  ],
 } satisfies NuanceResponse;
 
 /** 입력에 따라 위 예시 중 하나를 고른다. */

@@ -14,23 +14,23 @@ describe("분석 예시 고르기", () => {
   it("소프트 리젝션 신호가 있으면 그 예시를 고른다", () => {
     const result = pickDemoAnalysis("ご提案の件、社内で検討させていただきます。");
 
-    expect(result.totalScore).toBe(73);
+    expect(result.totalScore).toBe(76);
     expect(result.riskAnalysis?.riskLevel).toBe("CAUTION");
   });
 
   it("정중한 의뢰는 높은 점수 예시를 고른다", () => {
-    expect(pickDemoAnalysis("お手数ですが、ご確認いただけますでしょうか。").totalScore).toBe(92);
+    expect(pickDemoAnalysis("お手数ですが、ご確認いただけますでしょうか。").totalScore).toBe(95);
   });
 
   it("쿠션어 없는 직접 의뢰는 규칙 조정 내역이 있는 예시를 고른다", () => {
     const result = pickDemoAnalysis("資料をご確認のうえ、ご返信をお願いいたします。");
 
-    expect(result.totalScore).toBe(65);
+    expect(result.totalScore).toBe(63);
     expect(result.scoreAdjustments?.map((adjustment) => adjustment.metric)).toEqual(["etiquette", "indirectness"]);
   });
 
   it("짧은 반말은 낮은 점수 예시를 고른다", () => {
-    expect(pickDemoAnalysis("よろしく").totalScore).toBe(20);
+    expect(pickDemoAnalysis("よろしく").totalScore).toBe(25);
   });
 
   it("어디에도 걸리지 않는 입력에도 결과를 준다", () => {

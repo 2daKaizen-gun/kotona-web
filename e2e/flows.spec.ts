@@ -53,7 +53,7 @@ test.describe("분석", () => {
     await page.getByText("사외 / 고객사").click();
     await page.getByRole("button", { name: "분석하기" }).click();
 
-    await expect(page.getByText("73", { exact: true })).toBeVisible();
+    await expect(page.getByText("76", { exact: true })).toBeVisible();
     await expect(page.getByText("리스크 주의")).toBeVisible();
     await expect(page.getByRole("heading", { name: "本音 / 建前" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "추천 답장" })).toBeVisible();
@@ -77,11 +77,11 @@ test.describe("분석", () => {
 
     await input.fill("よろしく");
     await analyse.click();
-    await expect(page.getByText("20", { exact: true })).toBeVisible();
+    await expect(page.getByText("25", { exact: true })).toBeVisible();
 
     await input.fill("お手数ですが、ご確認いただけますでしょうか。");
     await analyse.click();
-    await expect(page.getByText("92", { exact: true })).toBeVisible();
+    await expect(page.getByText("95", { exact: true })).toBeVisible();
   });
 
   test("규칙이 점수를 고친 내역을 펼쳐 볼 수 있다", async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe("분석", () => {
     // 조정이 없는 결과에는 내역이 없다
     await input.fill("お手数ですが、ご確認いただけますでしょうか。");
     await analyse.click();
-    await expect(page.getByText("92", { exact: true })).toBeVisible();
+    await expect(page.getByText("95", { exact: true })).toBeVisible();
     await expect(page.getByText(/이 점수가 나온 과정/)).toHaveCount(0);
 
     await input.fill("資料を送ってください。");
@@ -143,7 +143,7 @@ test.describe("이력", () => {
     await page.getByText("ご提案の件、社内で検討させていただきます。").click();
     await detail;
 
-    await expect(page.getByText("73", { exact: true })).toBeVisible();
+    await expect(page.getByText("76", { exact: true })).toBeVisible();
   });
 
   test("예시 모드에서는 삭제를 거절하고 이유를 말한다", async ({ page }) => {
