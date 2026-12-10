@@ -6,6 +6,8 @@ Next.js 16 (App Router) · TypeScript 6 · Tailwind CSS 4
 
 Live: https://kotona-web.vercel.app/ — runs in [demo mode](#demo-mode) because the backend is not hosted. Results there are recorded samples, and every page says so.
 
+![The analyze page at 1440px in demo mode: the form on the left, the score, 本音 / 建前 and metrics on the right](docs/analyze-wide.png)
+
 ## Getting started
 
 Start the backend first.
