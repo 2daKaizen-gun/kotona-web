@@ -63,6 +63,8 @@ const SOFT_REJECTION = {
       "추후 연락 일정에 대한 언급 부재",
     ],
     copingStrategy: "수동적으로 결과를 기다리기보다는 며칠 후 자연스럽게 검토 기한을 확인하거나, 의사결정을 도울 수 있는 추가 자료 및 보완안을 선제적으로 제공하는 것이 좋습니다.",
+    // 규칙 층으로 확인한 값: 이 입력에서는 모델과 규칙의 등급이 같다
+    reading: { model: "CAUTION", rules: "CAUTION", uncertain: false },
   },
   scoreAdjustments: [
     {
@@ -145,6 +147,8 @@ const TOO_CASUAL = {
       "사외 상대에게 지나치게 비격식적인 표현 사용으로 인한 비즈니스 신뢰도 하락 위험",
     ],
     copingStrategy: "사외 대상 소통 시에는 반드시 'よろしくお願いいたします' 또는 '何卒よろしくお願い申し上げます'와 같이 격식을 갖춘 표현을 사용하세요.",
+    // 규칙 층으로 확인한 값: 이 입력에서는 모델과 규칙의 등급이 같다
+    reading: { model: "SAFE", rules: "SAFE", uncertain: false },
   },
   scoreAdjustments: [],
   smartReplies: [
@@ -215,6 +219,8 @@ const POLITE_REQUEST = {
     riskLevel: "SAFE",
     redFlags: [],
     copingStrategy: "상대방에게 확인을 요청하는 정중한 메시지이므로 리스크는 없습니다. 기한이 지정되어 있지 않으므로, 급한 건이라면 희망하는 확인 기한을 정중히 덧붙이는 것이 좋습니다.",
+    // 규칙 층으로 확인한 값: 이 입력에서는 모델과 규칙의 등급이 같다
+    reading: { model: "SAFE", rules: "SAFE", uncertain: false },
   },
   scoreAdjustments: [],
   smartReplies: [
@@ -290,6 +296,8 @@ const DIRECT_REQUEST = {
       "쿠션어 부재로 인한 다소 직접적이고 단정적인 요청 뉘앙스",
     ],
     copingStrategy: "문두에 정중한 쿠션어를 추가하고, 필요하다면 답변 희망 기한을 명시하여 발신자의 예의와 업무 효율성을 모두 챙기는 것이 좋습니다.",
+    // 규칙 층으로 확인한 값: 이 입력에서는 모델과 규칙의 등급이 같다
+    reading: { model: "SAFE", rules: "SAFE", uncertain: false },
   },
   scoreAdjustments: [
     {

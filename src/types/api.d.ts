@@ -133,6 +133,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/history/disagreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 모델과 규칙이 갈린 문장
+         * @description 위험도를 모델과 규칙이 다르게 읽은 이력. 같은 문장·같은 두 등급은 한 줄로 묶는다. DANGER 가 걸린 것이 먼저, 그다음 많이 들어온 것, 오래된 것 순이다. 모델이 더 엄격했으면 규칙 목록(rules/signals.json)에 넣을 후보, 규칙이 더 엄격했으면 오경보 후보다. 판정 기록이 생기기 전의 이력은 나오지 않는다.
+         */
+        get: operations["getDisagreements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -217,6 +237,12 @@ export interface components {
             riskLevel?: string;
             redFlags?: string[];
             copingStrategy?: string;
+            reading?: components["schemas"]["RiskReadingDTO"];
+        };
+        RiskReadingDTO: {
+            model?: string;
+            rules?: string;
+            uncertain?: boolean;
         };
         ScoreAdjustmentDTO: {
             metric?: string;
@@ -288,6 +314,35 @@ export interface components {
             fullAnalysisJson?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        ReadingDisagreementDTO: {
+            /** @description 처음 들어온 원문 */
+            text?: string;
+            /**
+             * Format: int32
+             * @description 같은 문장·같은 두 등급으로 들어온 횟수
+             */
+            count?: number;
+            /** @description 모델 등급: SAFE, CAUTION, DANGER */
+            model?: string;
+            /** @description 규칙 등급: SAFE, CAUTION, DANGER */
+            rules?: string;
+            /** @description 더 엄격했던 쪽: MODEL(규칙 후보) 또는 RULES(오경보 후보) */
+            stricter?: string;
+            /** @description 처음 들어왔을 때 화면에 나간 위험 신호(규칙과 모델의 합) */
+            redFlags?: string[];
+            /**
+             * Format: date-time
+             * @description 처음 들어온 시각
+             */
+            firstSeen?: string;
+            /**
+             * Format: date-time
+             * @description 마지막으로 들어온 시각
+             */
+            lastSeen?: string;
+            /** @description 묶인 이력 id, 오래된 것부터 */
+            historyIds?: number[];
         };
     };
     responses: never;
@@ -518,6 +573,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getDisagreements: {
+        parameters: {
+            query?: {
+                /** @description 최대 몇 줄 (1~100) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReadingDisagreementDTO"][];
+                };
             };
         };
     };

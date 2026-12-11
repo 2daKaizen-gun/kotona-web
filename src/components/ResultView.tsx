@@ -87,6 +87,8 @@ export default function ResultView({
           </div>
         </div>
 
+        <ReadingNote reading={result.riskAnalysis?.reading} shown={result.riskAnalysis?.riskLevel} />
+
         {result.sentiment?.honne && (
           <div className="mt-8 space-y-4">
             <h2 className="text-sm font-semibold">本音 / 建前</h2>
@@ -287,6 +289,47 @@ export function MarkedText({ text, marks }: { text?: string; marks?: string[] })
         ),
       )}
     </>
+  );
+}
+
+function riskLabel(level?: string): string {
+  return (level && RISK_STYLES[level]?.label) ?? level ?? "";
+}
+
+/** word 뒤에 붙일 조사. 받침을 보고 고르고, 한글이 아니면 둘 다 적는다. 「안전으로」「주의로」, 「위험을」「주의를」 */
+export function particleAfter(word: string, particle: "으로" | "을"): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (Number.isNaN(code) || code < 0 || code > 11171) return particle === "으로" ? "(으)로" : "을(를)";
+  const final = code % 28;
+  if (particle === "으로") return final === 0 || final === 8 ? "로" : "으로";
+  return final === 0 ? "를" : "을";
+}
+
+/**
+ * 모델과 규칙이 위험도를 다르게 읽었을 때. 화면 등급은 더 위험한 쪽이라 등급만으로는 갈린 줄 모른다.
+ * 색만이 아니라 글로 두 판정을 적는다.
+ */
+function ReadingNote({
+  reading,
+  shown,
+}: {
+  reading?: NonNullable<NuanceResponse["riskAnalysis"]>["reading"];
+  shown?: string;
+}) {
+  if (!reading?.uncertain) return null;
+  const rules = riskLabel(reading.rules);
+  const display = riskLabel(shown);
+  return (
+    <p
+      role="note"
+      className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed
+                 text-amber-800 dark:text-amber-200"
+    >
+      <span className="font-medium">판단이 애매합니다. </span>
+      AI는 &apos;{riskLabel(reading.model)}&apos;, 규칙은 &apos;{rules}&apos;{particleAfter(rules, "으로")} 읽어 더
+      조심스러운 &apos;{display}&apos;{particleAfter(display, "을")} 보여 줍니다. 本音을 읽고, 중요한 일이면 상대에게
+      확인한 뒤 움직이세요.
+    </p>
   );
 }
 

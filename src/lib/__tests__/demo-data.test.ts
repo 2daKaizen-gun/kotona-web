@@ -85,6 +85,19 @@ describe("분석 예시 고르기", () => {
     }
     expect(marked).toEqual(["来週中", "本日中", "来週月曜日"]);
   });
+
+  it("두 판정 기록이 백엔드처럼 붙어 있고, 화면 등급은 둘 중 더 위험한 쪽이다", () => {
+    // 규칙 등급은 백엔드 규칙 층으로 확인한 값이다. 네 예시 모두 모델과 규칙이 같다
+    const severity: Record<string, number> = { SAFE: 0, CAUTION: 1, DANGER: 2 };
+    for (const text of ["検討", "よろしく", "お手数ですが", "ご返信をお願いいたします"]) {
+      const risk = pickDemoAnalysis(text).riskAnalysis;
+      const reading = risk?.reading;
+      expect(reading).toBeDefined();
+      const stricter = severity[reading!.model!] >= severity[reading!.rules!] ? reading!.model : reading!.rules;
+      expect(risk?.riskLevel).toBe(stricter);
+      expect(reading!.uncertain).toBe(reading!.model !== reading!.rules);
+    }
+  });
 });
 
 describe("이력 예시", () => {
