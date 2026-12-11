@@ -154,6 +154,20 @@ describe("ResultView", () => {
       expect(await screen.findByRole("button", { name: "복사됨" })).toBeInTheDocument();
     });
 
+    it("강조된 표현이 있어도 문장 전체를 그대로 복사한다", async () => {
+      stubClipboard(async () => {});
+      const content = "取り急ぎ本日中に改めてご連絡申し上げます。";
+      render(
+        <ResultView
+          result={{ ...full, suggestions: [], smartReplies: [{ scenario: "Soft Acceptance", content, unsourced: ["本日中"] }] }}
+        />,
+      );
+
+      await userEvent.click(screen.getByRole("button", { name: "복사" }));
+
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(content);
+    });
+
     it("클립보드 권한이 없으면 직접 복사하라고 알린다", async () => {
       // 실패해도 본문은 보여야 하고, 복사된 줄 알고 붙여 넣지 않게 실패를 말해야 한다
       stubClipboard(async () => {
@@ -167,6 +181,76 @@ describe("ResultView", () => {
       expect(screen.getAllByRole("button", { name: "복사" })[0]).toBeInTheDocument();
       expect(screen.getByText(String(full.smartReplies?.[0]?.content))).toBeInTheDocument();
       expect(await screen.findByText(/복사하지 못했습니다/)).toHaveAttribute("aria-live", "polite");
+    });
+  });
+
+  describe("원문에 없는 날짜·기한", () => {
+    const reply = {
+      scenario: "Soft Acceptance",
+      content: "資料を受領いたしました。取り急ぎ本日中に改めてご連絡申し上げます。",
+      nuanceLevel: "Soft",
+      unsourced: ["本日中"],
+    };
+
+    it("답장 속 표현을 강조하고, 확인하라는 안내를 글로도 붙인다", () => {
+      // 강조만으로는 화면 낭독기에 전해지지 않는다
+      render(<ResultView result={{ ...full, suggestions: [], smartReplies: [reply] }} />);
+
+      const mark = screen.getByText("本日中", { selector: "mark" });
+      expect(mark.closest("p")).toHaveTextContent(reply.content);
+      expect(screen.getByText(/원문에 없는 날짜·기한이 있습니다/)).toHaveTextContent("本日中");
+      expect(screen.getByText(/원문에 없는 날짜·기한이 있습니다/)).toHaveTextContent("보내기 전에 확인하세요");
+    });
+
+    it("개선 표현에도 같은 표시를 붙인다", () => {
+      render(
+        <ResultView
+          result={{
+            ...full,
+            smartReplies: [],
+            suggestions: [{ text: "来週中を目処にご連絡いたします。", level: "standard", unsourced: ["来週中"] }],
+          }}
+        />,
+      );
+
+      const section = within(screen.getByRole("heading", { name: "개선된 표현" }).closest("section")!);
+      expect(section.getByText("来週中", { selector: "mark" })).toBeInTheDocument();
+      expect(section.getByText(/원문에 없는 날짜·기한이 있습니다/)).toBeInTheDocument();
+    });
+
+    it("여러 표현을 모두 강조하고, 겹치면 긴 쪽을 쓴다", () => {
+      render(
+        <ResultView
+          result={{
+            ...full,
+            suggestions: [],
+            smartReplies: [
+              { ...reply, content: "来週月曜日の15時に伺います。来週中にお送りします。", unsourced: ["来週", "来週月曜日", "15時"] },
+            ],
+          }}
+        />,
+      );
+
+      const marks = screen.getAllByText(/./, { selector: "mark" }).map((m) => m.textContent);
+      expect(marks).toEqual(["来週月曜日", "15時", "来週"]);
+    });
+
+    it("표시가 없거나 빈 목록이면 문장만 그대로 보여 준다", () => {
+      // 이 필드가 생기기 전에 저장된 이력에는 unsourced 가 없다
+      const legacy = { scenario: reply.scenario, content: reply.content, nuanceLevel: reply.nuanceLevel };
+      render(
+        <ResultView
+          result={{
+            ...full,
+            suggestions: [{ text: "承知いたしました。", level: "standard" }],
+            smartReplies: [legacy, { ...reply, content: "承知いたしました。", unsourced: [] }],
+          }}
+        />,
+      );
+
+      expect(screen.getByText(legacy.content)).toBeInTheDocument();
+      expect(document.querySelector("mark")).toBeNull();
+      expect(screen.queryByText(/원문에 없는 날짜·기한/)).not.toBeInTheDocument();
     });
   });
 

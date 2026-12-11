@@ -63,6 +63,28 @@ describe("분석 예시 고르기", () => {
       expect(result.suggestions?.length).toBeGreaterThan(0);
     }
   });
+
+  it("원문에 없는 날짜 표시가 백엔드처럼 모든 문장에 붙어 있고, 문장 안에서 찾힌다", () => {
+    // 표시는 백엔드 규칙(UnsourcedDetailFinder)을 녹화된 답에 그대로 적용한 값이다.
+    // 문장에 없는 표현이 들어가면 화면에서 강조할 곳을 찾지 못한다
+    const marked: string[] = [];
+    for (const text of ["検討", "よろしく", "お手数ですが", "ご返信をお願いいたします"]) {
+      const result = pickDemoAnalysis(text);
+      const items = [
+        ...(result.suggestions ?? []).map((s) => ({ sentence: s.text, unsourced: s.unsourced })),
+        ...(result.smartReplies ?? []).map((r) => ({ sentence: r.content, unsourced: r.unsourced })),
+      ];
+
+      for (const { sentence, unsourced } of items) {
+        expect(unsourced).toBeDefined();
+        for (const detail of unsourced ?? []) {
+          expect(sentence).toContain(detail);
+          marked.push(detail);
+        }
+      }
+    }
+    expect(marked).toEqual(["来週中", "本日中", "来週月曜日"]);
+  });
 });
 
 describe("이력 예시", () => {

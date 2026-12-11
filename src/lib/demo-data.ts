@@ -38,10 +38,12 @@ const SOFT_REJECTION = {
     {
       text: "ご提案の件、社内にて検討のうえ、来週中を目処に改めてご連絡いたします。",
       level: "standard",
+      unsourced: ["来週中"],
     },
     {
       text: "ご提案をいただき誠にありがとうございます。内容を拝見し、社内にて慎重に検討のうえ、〇月〇日までに進捗をご報告申し上げます。",
       level: "highest",
+      unsourced: [],
     },
   ],
   sentiment: {
@@ -76,18 +78,21 @@ const SOFT_REJECTION = {
       content: "ご検討いただきありがとうございます。恐れ入りますが、いつ頃を目処にご連絡をいただけそうでしょうか。もし追加の資料が必要でしたら、いつでもお申し付けください。",
       description: "검토 완료 예상 시점을 정중하게 확인하고 추가 자료 지원 의사를 밝혀 반응을 유도합니다.",
       nuanceLevel: "Standard",
+      unsourced: [],
     },
     {
       scenario: "Soft Acceptance",
       content: "ご検討のほどよろしくお願い申し上げます。ご多忙中とは存じますが、何かご質問などございましたら、いつでもお気軽にご連絡くださいませ。良いお返事をお待ちしております。",
       description: "상대방의 사내 검토 절차를 정중히 받아들이며 부담 없이 질문할 수 있도록 유도합니다.",
       nuanceLevel: "Soft",
+      unsourced: [],
     },
     {
       scenario: "Counter-proposal",
       content: "ご検討いただき誠にありがとうございます。ご検討の際、ご予算やスケジュールに合わせた別プランのご提示も可能でございます。もしよろしければ、追加の補足資料をお送りいたしましょうか。",
       description: "검토 시 걸림돌이 될 수 있는 요소(예산·일정)를 완화할 수 있는 대안 및 추가 자료 제출을 제안합니다.",
       nuanceLevel: "Firm",
+      unsourced: [],
     },
   ],
 } satisfies NuanceResponse;
@@ -117,10 +122,12 @@ const TOO_CASUAL = {
     {
       text: "今後ともよろしくお願いいたします。",
       level: "standard",
+      unsourced: [],
     },
     {
       text: "何卒よろしくお願い申し上げます。",
       level: "highest",
+      unsourced: [],
     },
   ],
   sentiment: {
@@ -146,18 +153,21 @@ const TOO_CASUAL = {
       content: "こちらこそ、よろしくお願いいたします。具体的な進め方についてご希望の日程などはございますでしょうか。",
       description: "상대방의 인사 응대와 더불어 구체적인 일정 및 진행 방식을 확인하는 정중한 답장입니다.",
       nuanceLevel: "Standard",
+      unsourced: [],
     },
     {
       scenario: "Soft Acceptance",
       content: "ご連絡いただきありがとうございます。引き続き、どうぞよろしくお願いいたします。",
       description: "상대방의 인사를 무난하고 자연스럽게 받아들이는 표현입니다.",
       nuanceLevel: "Soft",
+      unsourced: [],
     },
     {
       scenario: "Counter-proposal",
       content: "お忙しいところご連絡ありがとうございます。円滑な進行のため、まずは一度お打ち合わせの機会をいただけますと幸いです。",
       description: "향후 협의를 원활하게 진행하기 위해 미팅을 먼저 제안하는 정중한 답장입니다.",
       nuanceLevel: "Firm",
+      unsourced: [],
     },
   ],
 } satisfies NuanceResponse;
@@ -184,10 +194,12 @@ const POLITE_REQUEST = {
     {
       text: "お忙しいところ恐縮ですが、ご確認のほどよろしくお願いいたします。",
       level: "standard",
+      unsourced: [],
     },
     {
       text: "大変お手数をおかけいたしますが、ご確認いただけますと幸いに存じます。",
       level: "highest",
+      unsourced: [],
     },
   ],
   sentiment: {
@@ -211,18 +223,21 @@ const POLITE_REQUEST = {
       content: "ご連絡いただきありがとうございます。恐れ入りますが、確認の期限などご希望はございますでしょうか。",
       description: "상대방이 희망하는 확인 기한을 물어보고 일정 우선순위를 파악하기 위한 답장입니다.",
       nuanceLevel: "Standard",
+      unsourced: [],
     },
     {
       scenario: "Soft Acceptance",
       content: "ご連絡いただきありがとうございます。承知いたしました。確認のうえ、改めてご連絡申し上げます。",
       description: "확인 요청을 수락하고 확인 후 차후 연락을 약속하는 답장입니다.",
       nuanceLevel: "Standard",
+      unsourced: [],
     },
     {
       scenario: "Counter-proposal",
       content: "ご連絡ありがとうございます。あいにくただいま確認に時間を要しております。○日までに折り返しご連絡する形でもよろしいでしょうか。",
       description: "즉시 확인이 어려운 경우 대안 기한을 제시하며 양해를 구하는 답장입니다.",
       nuanceLevel: "Soft",
+      unsourced: [],
     },
   ],
 } satisfies NuanceResponse;
@@ -252,10 +267,12 @@ const DIRECT_REQUEST = {
     {
       text: "お手数ですが、資料をご確認のうえ、ご返信をいただけますと幸いです。",
       level: "standard",
+      unsourced: [],
     },
     {
       text: "お忙しいところ恐れ入りますが、添付の資料をご確認のうえ、ご返信くださいますようお願い申し上げます。",
       level: "highest",
+      unsourced: [],
     },
   ],
   sentiment: {
@@ -294,18 +311,21 @@ const DIRECT_REQUEST = {
       content: "資料をお送りいただきありがとうございます。確認にあたり、いつ頃までにご返信すればよろしいか、ご希望の期日をお教えいただけますでしょうか。",
       description: "확인 후 답신의 희망 기한을 물어보고 업무 우선순위를 파악하기 위한 정중한 확인 답장입니다.",
       nuanceLevel: "Standard",
+      unsourced: [],
     },
     {
       scenario: "Soft Acceptance",
       content: "資料を受領いたしました。内容を確認のうえ、取り急ぎ本日中に改めてご連絡申し上げます。",
       description: "자료 수신 확인과 함께 조속히 검토하여 답변하겠다는 의사를 전달하는 부드러운 수락 답장입니다.",
       nuanceLevel: "Soft",
+      unsourced: ["本日中"],
     },
     {
       scenario: "Counter-proposal",
       content: "資料をお送りいただきありがとうございます。ただいま業務が立て込んでおりまして、ご確認のご返信が来週月曜日となってしまいますが、よろしいでしょうか。",
       description: "당장 검토가 어려운 상황일 때, 구체적인 대체 일정을 제시하며 양해를 구하는 역제안 답장입니다.",
       nuanceLevel: "Firm",
+      unsourced: ["来週月曜日"],
     },
   ],
 } satisfies NuanceResponse;

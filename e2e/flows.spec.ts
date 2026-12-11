@@ -57,6 +57,9 @@ test.describe("분석", () => {
     await expect(page.getByText("리스크 주의")).toBeVisible();
     await expect(page.getByRole("heading", { name: "本音 / 建前" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "추천 답장" })).toBeVisible();
+    // 모델이 지어낸 기한은 강조되고 확인하라는 안내가 붙는다 (#145)
+    await expect(page.locator("mark", { hasText: "来週中" })).toBeVisible();
+    await expect(page.getByText(/원문에 없는 날짜·기한이 있습니다/)).toBeVisible();
   });
 
   test("결과 카드에 샘플이라고 적혀 있다", async ({ page }) => {
