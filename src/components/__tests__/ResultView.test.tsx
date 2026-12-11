@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import ResultView from "@/components/ResultView";
+import ResultView, { particleAfter } from "@/components/ResultView";
 import type { NuanceResponse } from "@/lib/backend";
 import { pickDemoAnalysis } from "@/lib/demo-data";
 
@@ -182,6 +182,58 @@ describe("ResultView", () => {
       expect(screen.getByText(String(full.smartReplies?.[0]?.content))).toBeInTheDocument();
       expect(await screen.findByText(/복사하지 못했습니다/)).toHaveAttribute("aria-live", "polite");
     });
+  });
+
+  describe("판단이 애매할 때", () => {
+    const split = (model: string, rules: string, riskLevel: string): NuanceResponse => ({
+      ...full,
+      riskAnalysis: { ...full.riskAnalysis, riskLevel, reading: { model, rules, uncertain: true } },
+    });
+
+    it("모델과 규칙이 갈리면 두 판정과 확인하라는 안내를 글로 보여 준다", () => {
+      // 화면 등급은 더 위험한 쪽이라 등급만 보면 갈린 줄 모른다
+      render(<ResultView result={split("DANGER", "SAFE", "DANGER")} />);
+
+      const note = screen.getByRole("note");
+      expect(note).toHaveTextContent("판단이 애매합니다");
+      expect(note).toHaveTextContent("AI는 '위험', 규칙은 '안전'으로 읽어 더 조심스러운 '위험'을 보여 줍니다");
+      expect(note).toHaveTextContent("本音");
+    });
+
+    it("규칙이 더 엄격해도 같은 안내를 붙인다", () => {
+      render(<ResultView result={split("SAFE", "CAUTION", "CAUTION")} />);
+
+      expect(screen.getByRole("note")).toHaveTextContent("AI는 '안전', 규칙은 '주의'로 읽어 더 조심스러운 '주의'를 보여 줍니다");
+    });
+
+    it("두 판정이 같거나, 기록이 없는 옛 이력이면 아무것도 붙이지 않는다", () => {
+      const agreed = { ...full, riskAnalysis: { ...full.riskAnalysis, reading: { model: "CAUTION", rules: "CAUTION", uncertain: false } } };
+      const { unmount } = render(<ResultView result={agreed} />);
+      expect(screen.queryByText(/판단이 애매합니다/)).not.toBeInTheDocument();
+      unmount();
+
+      const legacy = { ...full, riskAnalysis: { ...full.riskAnalysis, reading: undefined } };
+      render(<ResultView result={legacy} />);
+      expect(screen.queryByText(/판단이 애매합니다/)).not.toBeInTheDocument();
+    });
+
+    it("모르는 등급 값은 받은 그대로 적는다", () => {
+      render(<ResultView result={split("HIGH", "SAFE", "SAFE")} />);
+
+      expect(screen.getByRole("note")).toHaveTextContent("AI는 'HIGH', 규칙은 '안전'으로");
+    });
+  });
+
+  it.each([
+    ["안전", "으로", "으로"],
+    ["주의", "으로", "로"],
+    ["서울", "으로", "로"],
+    ["위험", "을", "을"],
+    ["주의", "을", "를"],
+    ["HIGH", "으로", "(으)로"],
+    ["", "을", "을(를)"],
+  ] as const)("「%s」 뒤의 %s 는 「%s」", (word, particle, expected) => {
+    expect(particleAfter(word, particle)).toBe(expected);
   });
 
   describe("원문에 없는 날짜·기한", () => {
