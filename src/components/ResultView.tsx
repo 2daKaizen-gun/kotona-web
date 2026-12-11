@@ -161,8 +161,9 @@ export default function ResultView({
                   </span>
                 )}
                 <span lang="ja" className="text-sm">
-                  {suggestion.text}
+                  <MarkedText text={suggestion.text} marks={suggestion.unsourced} />
                 </span>
+                <UnsourcedNote details={suggestion.unsourced} className="basis-full" />
               </li>
             ))}
           </ul>
@@ -258,6 +259,48 @@ function HonneBlock({ label, body, lead }: { label: string; body?: string; lead?
   );
 }
 
+const UNSOURCED_MARK = "rounded-sm bg-amber-500/20 px-0.5 text-inherit underline decoration-amber-600/70 decoration-dotted underline-offset-4 dark:decoration-amber-400/70";
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 문장 속 표현을 강조한다. 백엔드가 준 그대로의 글자를 찾으므로 순서와 상관없이 긴 것부터 맞춘다.
+ * marks 가 없으면(이 필드가 생기기 전의 이력) 문장만 그대로 보여 준다.
+ */
+export function MarkedText({ text, marks }: { text?: string; marks?: string[] }) {
+  if (!text) return null;
+  const targets = [...new Set(marks ?? [])].filter(Boolean).sort((a, b) => b.length - a.length);
+  if (targets.length === 0) return <>{text}</>;
+
+  const pattern = new RegExp(`(${targets.map(escapeRegExp).join("|")})`);
+  return (
+    <>
+      {text.split(pattern).map((part, index) =>
+        targets.includes(part) ? (
+          <mark key={index} className={UNSOURCED_MARK}>
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+/** 강조만으로는 화면 낭독기에 뜻이 전해지지 않아 같은 내용을 글로도 적는다. */
+function UnsourcedNote({ details, className = "" }: { details?: string[]; className?: string }) {
+  if (!details || details.length === 0) return null;
+  return (
+    <p className={`text-xs leading-relaxed text-amber-700 dark:text-amber-400 ${className}`}>
+      원문에 없는 날짜·기한이 있습니다:{" "}
+      <span lang="ja">{details.join("、")}</span>. 보내기 전에 확인하세요.
+    </p>
+  );
+}
+
 function SmartReplyCard({ reply }: { reply: NonNullable<NuanceResponse["smartReplies"]>[number] }) {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -300,8 +343,9 @@ function SmartReplyCard({ reply }: { reply: NonNullable<NuanceResponse["smartRep
         {copyFailed ? "복사하지 못했습니다. 아래 문장을 직접 선택해서 복사해 주세요." : copied ? "답장을 복사했습니다." : ""}
       </p>
       <p lang="ja" className="text-sm leading-relaxed">
-        {reply.content}
+        <MarkedText text={reply.content} marks={reply.unsourced} />
       </p>
+      <UnsourcedNote details={reply.unsourced} className="mt-2" />
       {reply.description && <p className="mt-2 text-xs leading-relaxed opacity-60">{reply.description}</p>}
     </div>
   );

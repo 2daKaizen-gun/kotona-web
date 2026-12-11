@@ -235,10 +235,12 @@ export interface components {
             content?: string;
             description?: string;
             nuanceLevel?: string;
+            unsourced?: string[];
         };
         SuggestionDTO: {
             text?: string;
             level?: string;
+            unsourced?: string[];
         };
         PageResponseBusinessPhrase: {
             content?: components["schemas"]["BusinessPhrase"][];
