@@ -72,11 +72,11 @@ It is an explicit flag, not an automatic fallback. Falling back when the backend
 
 `KOTONA_DEMO` is read at build time for the prerendered pages. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-All four fixtures were recorded on 2026-12-10 through the current backend, as messages to an external contact. Two show score adjustments on the result card: the soft rejection (indirectness 25 → 20) and 「資料をご確認のうえ、ご返信をお願いいたします。」 (etiquette 20 → 10, indirectness 20 → 15).
+All four fixtures were recorded on 2026-12-10 through the current backend, as messages to an external contact. Two show score adjustments on the result card: the soft rejection (indirectness 25 → 20) and 「資料をご確認のうえ、ご返信をお願いいたします。」 (etiquette 20 → 10, indirectness 20 → 15). Three sentences carry dates the input never gave (来週中, 本日中, 来週月曜日), highlighted on the cards; these marks come from applying the backend rule to the recorded answers, not from a new model call.
 
 ## About the score
 
-**이 점수가 나온 과정** on the result card lists each adjustment made to the score (metric, before, after, reason). How the score is produced and how it is evaluated are documented in the backend repository.
+**이 점수가 나온 과정** on the result card lists each adjustment made to the score (metric, before, after, reason). Suggested rewrites and replies are sent as they are, so a date or deadline the input never gave is highlighted on the card with a note to check it before sending. How the score is produced and how it is evaluated are documented in the backend repository.
 
 ## The wait
 
@@ -102,7 +102,7 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 188 | `npm test` |
+| Unit tests | 194 | `npm test` |
 | Browser tests | 16 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
 | Coverage | 96% lines, 88% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |
