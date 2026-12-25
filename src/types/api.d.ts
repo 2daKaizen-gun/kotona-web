@@ -323,11 +323,11 @@ export interface components {
              * @description 같은 문장·같은 두 등급으로 들어온 횟수
              */
             count?: number;
-            /** @description 모델 등급: SAFE, CAUTION, DANGER */
+            /** @description 모델 등급: SAFE, CAUTION, DANGER. 모델이 모르는 값을 주었으면 UNKNOWN */
             model?: string;
             /** @description 규칙 등급: SAFE, CAUTION, DANGER */
             rules?: string;
-            /** @description 더 엄격했던 쪽: MODEL(규칙 후보) 또는 RULES(오경보 후보) */
+            /** @description 더 엄격했던 쪽: MODEL(규칙 후보), RULES(오경보 후보), 모델 등급이 UNKNOWN 이면 UNKNOWN */
             stricter?: string;
             /** @description 처음 들어왔을 때 화면에 나간 위험 신호(규칙과 모델의 합) */
             redFlags?: string[];

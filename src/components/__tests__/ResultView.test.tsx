@@ -16,6 +16,13 @@ describe("ResultView", () => {
     expect(screen.getByText(/리스크 주의/)).toBeInTheDocument();
   });
 
+  it("점수가 무엇을 재는지 이름을 붙인다", () => {
+    // 돌려 말할수록 간접성 점수는 오르는데 위험도는 그 애매함을 경고한다. 점수는 표현의 정중함이다
+    render(<ResultView result={full} />);
+
+    expect(screen.getByText("표현의 정중함")).toBeInTheDocument();
+  });
+
   it("지표를 배점과 함께 보여 준다", () => {
     // 35/40 을 35 로만 쓰면 얼마나 좋은 점수인지 알 수 없다
     render(<ResultView result={full} />);
@@ -28,8 +35,23 @@ describe("ResultView", () => {
     render(<ResultView result={full} />);
 
     expect(screen.getByText(/建前 — 표면적 의미/)).toBeInTheDocument();
-    expect(screen.getByText(/本音 — 숨겨진 의도/)).toBeInTheDocument();
+    expect(screen.getByText(/本音 — 이렇게 읽힐 수 있어요/)).toBeInTheDocument();
     expect(screen.getByText(full.sentiment!.honne!.trueIntent!)).toBeInTheDocument();
+  });
+
+  it("本音은 읽기일 뿐이라는 것을 늘 밝힌다", () => {
+    // 속마음은 쓴 사람만 안다. 접힌 칸이 아니라 本音 바로 아래에 둔다
+    render(<ResultView result={full} />);
+
+    expect(screen.getByText(/진짜 뜻은 쓴 사람만 압니다/)).toBeInTheDocument();
+  });
+
+  it("추천 답장이 예시라는 것을 밝힌다", () => {
+    // 모델은 원문에 없는 사정이나 제안을 지어낼 수 있다. 날짜만 강조되고 나머지는 그대로 복사된다
+    render(<ResultView result={full} />);
+
+    const section = within(screen.getByRole("heading", { name: "추천 답장" }).closest("section")!);
+    expect(section.getByText(/답장은 예시입니다\. 사정과 제안이 실제와 맞는지 확인하세요/)).toBeInTheDocument();
   });
 
   it("추천 답장을 전부 보여 준다", () => {
@@ -200,10 +222,30 @@ describe("ResultView", () => {
       expect(note).toHaveTextContent("本音");
     });
 
-    it("규칙이 더 엄격해도 같은 안내를 붙인다", () => {
+    it("규칙이 더 엄격하면, 아래 해석이 AI의 낮은 판정을 기준으로 쓴 것이라고 밝힌다", () => {
+      // 本音과 대응 전략은 AI가 '안전'으로 읽고 쓴 그대로라 '주의' 옆에서 앞뒤가 안 맞을 수 있다
       render(<ResultView result={split("SAFE", "CAUTION", "CAUTION")} />);
 
-      expect(screen.getByRole("note")).toHaveTextContent("AI는 '안전', 규칙은 '주의'로 읽어 더 조심스러운 '주의'를 보여 줍니다");
+      const note = screen.getByRole("note");
+      expect(note).toHaveTextContent("AI는 '안전', 규칙은 '주의'로 읽어 더 조심스러운 '주의'를 보여 줍니다");
+      expect(note).toHaveTextContent("아래 本音과 대응 전략은 AI의 '안전' 판정을 기준으로 쓴 것입니다");
+      expect(note).not.toHaveTextContent("本音을 읽고");
+    });
+
+    it("모델이 더 엄격하면 그 해석을 읽으라고 한다", () => {
+      render(<ResultView result={split("DANGER", "CAUTION", "DANGER")} />);
+
+      expect(screen.getByRole("note")).toHaveTextContent("本音을 읽고");
+      expect(screen.getByRole("note")).not.toHaveTextContent("기준으로 쓴 것입니다");
+    });
+
+    it("AI 등급을 읽지 못했으면 'AI는 안전' 이라고 하지 않고 규칙 판정을 보여 준다고 말한다", () => {
+      // 백엔드는 모델이 지어낸 등급("HIGH" 등)을 UNKNOWN 으로 남긴다
+      render(<ResultView result={split("UNKNOWN", "CAUTION", "CAUTION")} />);
+
+      const note = screen.getByRole("note");
+      expect(note).toHaveTextContent("AI의 위험도 판정을 읽지 못해 규칙 판정 '주의'를 보여 줍니다");
+      expect(note).not.toHaveTextContent("AI는");
     });
 
     it("두 판정이 같거나, 기록이 없는 옛 이력이면 아무것도 붙이지 않는다", () => {

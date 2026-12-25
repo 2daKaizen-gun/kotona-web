@@ -165,6 +165,13 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
           </div>
         </fieldset>
 
+        {/* 예시 모드는 아무 데도 보내지 않는다. 실제 모드에서는 원문이 이력에 남고 모델 회사로 간다 */}
+        {!demo && (
+          <p className="text-xs leading-relaxed opacity-60">
+            입력한 글은 분석 이력에 저장되고, 분석을 위해 Google Gemini로 전송됩니다.
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={loading}
@@ -191,7 +198,7 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
         {/* 결과는 20~30초 뒤에 나타나므로 화면낭독기에 끝났다는 것만 알린다 */}
         <p aria-live="polite" className="sr-only">
           {result
-            ? `분석이 끝났습니다. 총점 ${result.totalScore ?? 0}점, 리스크 등급 ${
+            ? `분석이 끝났습니다. 표현의 정중함 ${result.totalScore ?? 0}점, 리스크 등급 ${
                 (RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE).label
               }.`
             : ""}

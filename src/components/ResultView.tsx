@@ -65,9 +65,13 @@ export default function ResultView({
     <div className="result-enter space-y-6">
       <section className="rounded-2xl border border-black/10 p-6 sm:p-8 dark:border-white/15">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-baseline gap-3">
-            <span className="text-5xl font-semibold tabular-nums">{result.totalScore ?? 0}</span>
-            <span className="text-lg opacity-40">/ 100</span>
+          <div>
+            {/* 위험도가 아니라 표현이 얼마나 정중한지다. 돌려 말할수록 오르므로 이름을 붙여 둔다 */}
+            <div className="mb-1 text-xs font-medium opacity-60">표현의 정중함</div>
+            <div className="flex items-baseline gap-3">
+              <span className="text-5xl font-semibold tabular-nums">{result.totalScore ?? 0}</span>
+              <span className="text-lg opacity-40">/ 100</span>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {sample && (
@@ -92,7 +96,10 @@ export default function ResultView({
         {result.sentiment?.honne && (
           <div className="mt-8 space-y-4">
             <h2 className="text-sm font-semibold">本音 / 建前</h2>
-            <HonneBlock label="本音 — 숨겨진 의도" body={result.sentiment.honne.trueIntent} lead />
+            <HonneBlock label="本音 — 이렇게 읽힐 수 있어요" body={result.sentiment.honne.trueIntent} lead />
+            <p className="pl-4 text-xs leading-relaxed opacity-60">
+              진짜 뜻은 쓴 사람만 압니다. 이 표현이 보통 이렇게 읽힌다는 뜻입니다.
+            </p>
             <HonneBlock label="建前 — 표면적 의미" body={result.sentiment.honne.tatemae} />
             {result.sentiment.honne.actionItem && (
               <p className="rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5">
@@ -141,7 +148,11 @@ export default function ResultView({
 
       {result.smartReplies && result.smartReplies.length > 0 && (
         <section className={SECTION}>
-          <h2 className="mb-4 text-sm font-semibold">추천 답장</h2>
+          <h2 className="mb-1 text-sm font-semibold">추천 답장</h2>
+          {/* 모델은 원문에 없는 사정이나 제안을 지어낼 수 있다. 날짜·기한만 따로 강조된다 */}
+          <p className="mb-4 text-xs leading-relaxed opacity-70">
+            답장은 예시입니다. 사정과 제안이 실제와 맞는지 확인하세요.
+          </p>
           <div className="space-y-4">
             {result.smartReplies.map((reply, index) => (
               <SmartReplyCard key={`${reply.scenario}-${index}`} reply={reply} />
@@ -296,6 +307,11 @@ function riskLabel(level?: string): string {
   return (level && RISK_STYLES[level]?.label) ?? level ?? "";
 }
 
+const SEVERITY: Record<string, number> = { SAFE: 0, CAUTION: 1, DANGER: 2 };
+
+/** 백엔드가 모델이 지어낸 등급("HIGH" 등)이나 빈 값을 남기는 값 (kotona-analyzer #163). */
+const UNKNOWN_READING = "UNKNOWN";
+
 /** word 뒤에 붙일 조사. 받침을 보고 고르고, 한글이 아니면 둘 다 적는다. 「안전으로」「주의로」, 「위험을」「주의를」 */
 export function particleAfter(word: string, particle: "으로" | "을"): string {
   const code = word.charCodeAt(word.length - 1) - 0xac00;
@@ -308,6 +324,9 @@ export function particleAfter(word: string, particle: "으로" | "을"): string 
 /**
  * 모델과 규칙이 위험도를 다르게 읽었을 때. 화면 등급은 더 위험한 쪽이라 등급만으로는 갈린 줄 모른다.
  * 색만이 아니라 글로 두 판정을 적는다.
+ *
+ * 本音과 대응 전략은 모델이 쓴 글이라 모델의 등급을 따른다. 규칙이 등급을 올렸으면 그 해석이 더 낮은 등급을
+ * 기준으로 쓴 것이라고 밝힌다("위험" 옆에 긍정적인 해석이 붙을 수 있다). 모델 등급을 읽지 못했으면 그렇다고 말한다.
  */
 function ReadingNote({
   reading,
@@ -317,8 +336,40 @@ function ReadingNote({
   shown?: string;
 }) {
   if (!reading?.uncertain) return null;
+  const model = riskLabel(reading.model);
   const rules = riskLabel(reading.rules);
   const display = riskLabel(shown);
+  const rulesRaised =
+    reading.model !== undefined &&
+    reading.rules !== undefined &&
+    (SEVERITY[reading.rules] ?? -1) > (SEVERITY[reading.model] ?? Number.MAX_SAFE_INTEGER);
+
+  let body: React.ReactNode;
+  if (reading.model === UNKNOWN_READING) {
+    body = (
+      <>
+        AI의 위험도 판정을 읽지 못해 규칙 판정 &apos;{display}&apos;{particleAfter(display, "을")} 보여 줍니다. 중요한
+        일이면 상대에게 확인한 뒤 움직이세요.
+      </>
+    );
+  } else if (rulesRaised) {
+    body = (
+      <>
+        AI는 &apos;{model}&apos;, 규칙은 &apos;{rules}&apos;{particleAfter(rules, "으로")} 읽어 더 조심스러운 &apos;
+        {display}&apos;{particleAfter(display, "을")} 보여 줍니다. 아래 本音과 대응 전략은 AI의 &apos;{model}&apos; 판정을
+        기준으로 쓴 것입니다. 중요한 일이면 상대에게 확인한 뒤 움직이세요.
+      </>
+    );
+  } else {
+    body = (
+      <>
+        AI는 &apos;{model}&apos;, 규칙은 &apos;{rules}&apos;{particleAfter(rules, "으로")} 읽어 더 조심스러운 &apos;
+        {display}&apos;{particleAfter(display, "을")} 보여 줍니다. 本音을 읽고, 중요한 일이면 상대에게 확인한 뒤
+        움직이세요.
+      </>
+    );
+  }
+
   return (
     <p
       role="note"
@@ -326,9 +377,7 @@ function ReadingNote({
                  text-amber-800 dark:text-amber-200"
     >
       <span className="font-medium">판단이 애매합니다. </span>
-      AI는 &apos;{riskLabel(reading.model)}&apos;, 규칙은 &apos;{rules}&apos;{particleAfter(rules, "으로")} 읽어 더
-      조심스러운 &apos;{display}&apos;{particleAfter(display, "을")} 보여 줍니다. 本音을 읽고, 중요한 일이면 상대에게
-      확인한 뒤 움직이세요.
+      {body}
     </p>
   );
 }

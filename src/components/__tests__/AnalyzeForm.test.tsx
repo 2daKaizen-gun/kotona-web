@@ -118,7 +118,19 @@ describe("AnalyzeForm", () => {
     await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
     await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-    expect(await screen.findByText(/^분석이 끝났습니다\. 총점 76점, 리스크/)).toHaveAttribute("aria-live", "polite");
+    expect(await screen.findByText(/^분석이 끝났습니다\. 표현의 정중함 76점, 리스크/)).toHaveAttribute("aria-live", "polite");
+  });
+
+  it("입력한 글이 저장되고 Gemini로 전송된다고 입력란 가까이에 알린다", () => {
+    render(<AnalyzeForm />);
+
+    expect(screen.getByText(/입력한 글은 분석 이력에 저장되고, 분석을 위해 Google Gemini로 전송됩니다/)).toBeInTheDocument();
+  });
+
+  it("예시 모드에서는 아무것도 보내지 않으므로 그 안내를 띄우지 않는다", () => {
+    render(<AnalyzeForm demo />);
+
+    expect(screen.queryByText(/Google Gemini로 전송됩니다/)).not.toBeInTheDocument();
   });
 
   it("백엔드가 준 오류 문구를 그대로 읽힌다", async () => {

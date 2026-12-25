@@ -41,6 +41,14 @@ Node 24 is pinned in `.nvmrc`.
 
 Deleting a phrase is permanent, including the default ones.
 
+The result card says what each part is, because a reader takes it at its word:
+
+- The score is labelled 표현의 정중함 (how polite the wording is). It is not a risk score: a vaguer refusal scores higher on indirectness.
+- 本音 is labelled 이렇게 읽힐 수 있어요 (how it can read), with 진짜 뜻은 쓴 사람만 압니다 (only the writer knows what they meant) under it.
+- When the rules graded more severely than the model, the uncertain-reading note says the 本音 and coping strategy below were written for the model's lower grade. When the backend could not read the model's grade (`reading.model` is `UNKNOWN`), the note says so and names the rules' grade instead of calling the AI's reading safe.
+- Smart replies carry 답장은 예시입니다. 사정과 제안이 실제와 맞는지 확인하세요 (the replies are examples; check that the reasons and offers are true).
+- Outside demo mode, a line under the form says the text is saved in the history and sent to Google Gemini.
+
 ## Architecture
 
 The browser never calls the backend directly.
@@ -102,9 +110,9 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 206 | `npm test` |
+| Unit tests | 213 | `npm test` |
 | Browser tests | 16 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
-| Coverage | 96% lines, 88% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
+| Coverage | 96.8% lines, 89.0% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |
 | Lint | 0 | `npm run lint` |
 | Vulnerabilities in shipped deps | 0 | `npm audit --omit=dev` |
