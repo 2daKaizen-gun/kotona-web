@@ -418,6 +418,7 @@ const HISTORY_SOURCE = [
     createdAt: "2026-09-12T14:22:10",
     input: "ご提案の件、社内で検討させていただきます。",
     result: SOFT_REJECTION,
+    direction: "RECEIVED" as const,
   },
   {
     id: 2,
@@ -430,6 +431,7 @@ const HISTORY_SOURCE = [
     createdAt: "2026-09-10T18:47:02",
     input: "よろしく",
     result: TOO_CASUAL,
+    direction: "SENT" as const,
   },
 ];
 
@@ -441,6 +443,8 @@ export const DEMO_HISTORY: AnalysisHistory[] = HISTORY_SOURCE.map((row) => ({
   riskLevel: row.result.riskAnalysis.riskLevel,
   fullAnalysisJson: JSON.stringify(row.result),
   createdAt: row.createdAt,
+  // 방향을 고르기 전의 이력(2번)은 비워 둔다. 이력 화면이 세 경우를 다 보여 준다.
+  direction: "direction" in row ? row.direction : undefined,
 }));
 
 // 백엔드 요약 DTO 와 같은 필드를 명시적으로 적는다.

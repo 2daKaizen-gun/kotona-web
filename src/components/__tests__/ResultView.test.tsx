@@ -213,7 +213,7 @@ describe("ResultView", () => {
 
     it("받은 메시지면 위험도와 本音을 먼저, 답장을 그 아래에 두고 점수와 개선 표현은 접어 둔다", () => {
       // 받은 글을 읽는 사람에게 필요한 것은 상대 뜻과 답장이다. 상대 글의 정중도 점수는 덜 급하다
-      render(<ResultView result={full} direction="received" />);
+      render(<ResultView result={full} direction="RECEIVED" />);
 
       expect(before(heading("本音 / 建前"), heading("추천 답장"))).toBe(true);
       expect(screen.getByText(/권장 행동/)).toBeInTheDocument();
@@ -228,7 +228,7 @@ describe("ResultView", () => {
 
     it("보낼 메시지면 점수와 개선 표현을 먼저 두고, 本音은 상대에게 읽히는 모습으로 보이며, 답장은 뺀다", () => {
       // 내가 보낼 글에 '추천 답장'과 '대응 전략'은 맞지 않는다
-      render(<ResultView result={full} direction="sent" />);
+      render(<ResultView result={full} direction="SENT" />);
 
       expect(screen.getByText("38 / 40").closest("details")).toBeNull();
       expect(before(heading("개선된 표현"), heading("本音 / 建前"))).toBe(true);

@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import type { NuanceResponse, RelationshipType } from "@/lib/backend";
+import type { MessageDirection } from "@/lib/message-direction";
 import { ANALYZE_TEXT_MAX } from "@/lib/limits";
 import { errorMessage, readJson } from "@/lib/read-json";
-import ResultView, { RISK_STYLES, type MessageDirection } from "./ResultView";
+import ResultView, { RISK_STYLES } from "./ResultView";
 import ProgressIndicator from "./ProgressIndicator";
 
 const RELATIONSHIPS: { value: RelationshipType; label: string; hint: string }[] = [
@@ -13,10 +14,10 @@ const RELATIONSHIPS: { value: RelationshipType; label: string; hint: string }[] 
   { value: "INTERVIEW", label: "면접", hint: "리스크 판정이 1.5배 엄격해집니다" },
 ];
 
-/** 화면 배치만 바꾼다. 서버에는 보내지 않는다. */
+/** 화면 배치를 바꾸고 이력에 남는다. 분석 결과는 어느 쪽이든 같다. */
 const DIRECTIONS: { value: MessageDirection; label: string; hint: string }[] = [
-  { value: "received", label: "받은 메시지", hint: "상대 뜻과 답장을 먼저 봅니다" },
-  { value: "sent", label: "내가 보낼 메시지", hint: "점수와 고친 표현을 먼저 봅니다" },
+  { value: "RECEIVED", label: "받은 메시지", hint: "상대 뜻과 답장을 먼저 봅니다" },
+  { value: "SENT", label: "내가 보낼 메시지", hint: "점수와 고친 표현을 먼저 봅니다" },
 ];
 
 const CHOICE =
@@ -33,7 +34,7 @@ const SAMPLES = [
 export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
   const [text, setText] = useState("");
   const [relationshipType, setRelationshipType] = useState<RelationshipType>("INTERNAL");
-  const [direction, setDirection] = useState<MessageDirection>("received");
+  const [direction, setDirection] = useState<MessageDirection>("RECEIVED");
   const [result, setResult] = useState<NuanceResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -69,7 +70,7 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, relationshipType }),
+        body: JSON.stringify({ text, relationshipType, direction }),
       });
 
       // JSON 이 아니어도(플랫폼 시간 초과 페이지 등) 응답은 온 것이다

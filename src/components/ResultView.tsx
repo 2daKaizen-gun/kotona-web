@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { NuanceResponse } from "@/lib/backend";
+import type { MessageDirection } from "@/lib/message-direction";
 
 export const RISK_STYLES: Record<string, { label: string; className: string }> = {
   SAFE: { label: "안전", className: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
@@ -51,12 +52,6 @@ export function displayLabel(labels: Record<string, string>, value: string): str
 /** 배점: 정중도 40 / 간접성 30 / 에티켓 30 */
 const METRIC_MAX = { politeness: 40, indirectness: 30, etiquette: 30 } as const;
 
-/**
- * 받은 메시지를 읽는지, 내가 보낼 메시지를 다듬는지. 화면 배치만 바꾸고 서버에는 보내지 않는다.
- * 이력처럼 어느 쪽인지 모르면 넘기지 않는다(전부 펼쳐 보인다).
- */
-export type MessageDirection = "received" | "sent";
-
 export default function ResultView({
   result,
   sample = false,
@@ -65,11 +60,12 @@ export default function ResultView({
   result: NuanceResponse;
   /** 예시 데이터 표시 */
   sample?: boolean;
+  /** 받은 메시지를 읽는지, 내가 보낼 메시지를 다듬는지. 모르면(방향이 생기기 전의 이력) 전부 펼쳐 보인다. */
   direction?: MessageDirection;
 }) {
   const risk = RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE;
-  const sent = direction === "sent";
-  const received = direction === "received";
+  const sent = direction === "SENT";
+  const received = direction === "RECEIVED";
   const honne = result.sentiment?.honne;
 
   const badges = (

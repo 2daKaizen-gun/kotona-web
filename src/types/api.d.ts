@@ -197,6 +197,8 @@ export interface components {
             text: string;
             /** @enum {string} */
             relationshipType?: "INTERNAL" | "EXTERNAL" | "INTERVIEW";
+            /** @enum {string} */
+            direction?: "RECEIVED" | "SENT";
         };
         EvaluationDTO: {
             summary?: string;
@@ -312,6 +314,11 @@ export interface components {
             category?: string;
             riskLevel?: string;
             fullAnalysisJson?: string;
+            modelRisk?: string;
+            rulesRisk?: string;
+            uncertain?: boolean;
+            /** @enum {string} */
+            direction?: "RECEIVED" | "SENT";
             /** Format: date-time */
             createdAt?: string;
         };

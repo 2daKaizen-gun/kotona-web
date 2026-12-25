@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { analyze, BackendError, isRelationshipType, RELATIONSHIP_TYPES } from "@/lib/backend";
+import { isMessageDirection, MESSAGE_DIRECTIONS } from "@/lib/message-direction";
 import { ANALYZE_TEXT_MAX } from "@/lib/limits";
 import { clientIpOf } from "@/lib/request-params";
 
@@ -7,7 +8,7 @@ import { clientIpOf } from "@/lib/request-params";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
-  let payload: { text?: unknown; relationshipType?: unknown };
+  let payload: { text?: unknown; relationshipType?: unknown; direction?: unknown };
   try {
     payload = await request.json();
   } catch {
@@ -36,9 +37,20 @@ export async function POST(request: Request) {
   }
   const relationshipType = missing ? "INTERNAL" : raw;
 
+  // 방향은 없어도 된다(이력에 비워 둔다). 모르는 값은 거절한다.
+  const rawDirection = payload.direction;
+  const noDirection = rawDirection === undefined || rawDirection === null || rawDirection === "";
+  if (!noDirection && !isMessageDirection(rawDirection)) {
+    return NextResponse.json(
+      { error: `direction 은(는) 다음 중 하나여야 합니다: ${MESSAGE_DIRECTIONS.join(", ")}` },
+      { status: 400 },
+    );
+  }
+  const direction = noDirection ? undefined : rawDirection;
+
   try {
     // 사용자별 요청 제한을 위해 IP 를 넘긴다
-    return NextResponse.json(await analyze(text, relationshipType, clientIpOf(request)));
+    return NextResponse.json(await analyze(text, relationshipType, direction, clientIpOf(request)));
   } catch (error) {
     return toErrorResponse(error);
   }

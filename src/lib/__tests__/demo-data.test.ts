@@ -118,6 +118,15 @@ describe("이력 예시", () => {
     }
   });
 
+  it("이력 예시는 받은 메시지·보낼 메시지·방향 없는 옛 이력을 하나씩 갖는다", () => {
+    // 이력 화면이 세 배치를 모두 보여 줄 수 있어야 한다
+    expect(DEMO_HISTORY.map((record) => record.direction ?? null).sort()).toEqual([
+      "RECEIVED",
+      "SENT",
+      null,
+    ]);
+  });
+
   it("상세에 담긴 JSON 이 실제로 파싱된다", () => {
     // 화면은 이 문자열을 JSON.parse 한다. 깨져 있으면 "읽을 수 없습니다" 가 뜬다.
     for (const record of DEMO_HISTORY) {

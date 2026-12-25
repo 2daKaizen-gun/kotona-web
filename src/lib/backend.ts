@@ -1,5 +1,6 @@
 import type { components } from "@/types/api";
 import { DEMO_MODE } from "@/lib/demo-mode";
+import type { MessageDirection } from "@/lib/message-direction";
 import {
   demoHistoryPage,
   demoPhrasePage,
@@ -122,13 +123,19 @@ function demoWriteRefused<T>(): Promise<T> {
   );
 }
 
-export function analyze(text: string, relationshipType: RelationshipType, clientIp?: string) {
+export function analyze(
+  text: string,
+  relationshipType: RelationshipType,
+  direction: MessageDirection | undefined,
+  clientIp?: string,
+) {
   if (DEMO_MODE) {
     return Promise.resolve(pickDemoAnalysis(text));
   }
   return callBackend<NuanceResponse>("/analyze", {
     method: "POST",
-    body: { text, relationshipType },
+    // direction 이 없으면 JSON 에서 빠진다
+    body: { text, relationshipType, direction },
     clientIp,
   });
 }
