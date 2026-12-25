@@ -206,6 +206,48 @@ describe("ResultView", () => {
     });
   });
 
+  describe("받은 메시지와 보낼 메시지", () => {
+    const heading = (name: string) => screen.getByRole("heading", { name });
+    const before = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    it("받은 메시지면 위험도와 本音을 먼저, 답장을 그 아래에 두고 점수와 개선 표현은 접어 둔다", () => {
+      // 받은 글을 읽는 사람에게 필요한 것은 상대 뜻과 답장이다. 상대 글의 정중도 점수는 덜 급하다
+      render(<ResultView result={full} direction="received" />);
+
+      expect(before(heading("本音 / 建前"), heading("추천 답장"))).toBe(true);
+      expect(screen.getByText(/권장 행동/)).toBeInTheDocument();
+      expect(screen.getByText(full.riskAnalysis!.copingStrategy!)).toBeInTheDocument();
+
+      const folded = screen.getByText("38 / 40").closest("details");
+      expect(folded).not.toBeNull();
+      expect(folded!.open).toBe(false);
+      expect(heading("개선된 표현").closest("details")).toBe(folded);
+      expect(before(heading("추천 답장"), folded!)).toBe(true);
+    });
+
+    it("보낼 메시지면 점수와 개선 표현을 먼저 두고, 本音은 상대에게 읽히는 모습으로 보이며, 답장은 뺀다", () => {
+      // 내가 보낼 글에 '추천 답장'과 '대응 전략'은 맞지 않는다
+      render(<ResultView result={full} direction="sent" />);
+
+      expect(screen.getByText("38 / 40").closest("details")).toBeNull();
+      expect(before(heading("개선된 표현"), heading("本音 / 建前"))).toBe(true);
+      expect(screen.getByText(/상대에게 이렇게 읽힐 수 있어요/)).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "추천 답장" })).not.toBeInTheDocument();
+      expect(screen.queryByText(/권장 행동/)).not.toBeInTheDocument();
+      expect(screen.queryByText(full.riskAnalysis!.copingStrategy!)).not.toBeInTheDocument();
+      expect(screen.getByText(full.riskAnalysis!.redFlags![0])).toBeInTheDocument();
+    });
+
+    it("어느 쪽인지 모르는 이력은 지금처럼 전부 펼쳐 보여 준다", () => {
+      render(<ResultView result={full} />);
+
+      expect(screen.getByText("38 / 40").closest("details")).toBeNull();
+      expect(heading("추천 답장")).toBeInTheDocument();
+      expect(screen.getByText(/本音 — 이렇게 읽힐 수 있어요/)).toBeInTheDocument();
+    });
+  });
+
   describe("판단이 애매할 때", () => {
     const split = (model: string, rules: string, riskLevel: string): NuanceResponse => ({
       ...full,

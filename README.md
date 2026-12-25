@@ -6,7 +6,7 @@ Next.js 16 (App Router) · TypeScript 6 · Tailwind CSS 4
 
 Live: https://kotona-web.vercel.app/ — runs in [demo mode](#demo-mode) because the backend is not hosted. Results there are recorded samples, and every page says so.
 
-![The analyze page at 1440px in demo mode: the form on the left, the score, 本音 / 建前 and metrics on the right](docs/analyze-wide.png)
+![The analyze page at 1440px in demo mode, reading a received message: the form on the left, the risk grade, 本音 / 建前 and the suggested action on the right](docs/analyze-wide.png)
 
 ## Getting started
 
@@ -35,11 +35,21 @@ Node 24 is pinned in `.nvmrc`.
 
 | Path | What it does |
 |---|---|
-| `/` | Analyze a sentence: score, risk, 本音 / 建前, smart replies. At 1280px and wider the form stays on the left (sticky) and the result fills the right column |
+| `/` | Analyze a sentence: score, risk, 本音 / 建前, smart replies. The form asks whether the message was received or is being sent, and orders the result for that (see below). At 1280px and wider the form stays on the left (sticky) and the result fills the right column |
 | `/history` | Past analyses, newest first, 20 at a time. Expanding a row fetches its stored result. Delete needs a second click |
 | `/phrases` | Business phrase dictionary. Add, edit, delete. The situation filter is kept in the URL (`?situation=EMAIL`) |
 
 Deleting a phrase is permanent, including the default ones.
+
+The choice between 받은 메시지 (received, the default) and 내가 보낼 메시지 (to send) only changes the layout. It is not sent to the backend, and changing it after a result re-orders that result without a new analysis.
+
+| | Received | To send |
+|---|---|---|
+| First | Risk grade, 本音 / 建前, suggested action | Score, metrics, improved wording, feedback |
+| Then | Risk analysis, smart replies | 本音 as 상대에게 이렇게 읽힐 수 있어요 (how the other side may read it), red flags |
+| Folded or left out | Score, improved wording and feedback, in a closed 표현 점수와 개선 표현 section | Smart replies, the coping strategy and the suggested action (they are for answering a message) |
+
+The history page does not know which it was, so it shows everything, as before.
 
 The result card says what each part is, because a reader takes it at its word:
 
@@ -110,9 +120,9 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 213 | `npm test` |
-| Browser tests | 16 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
-| Coverage | 96.8% lines, 89.0% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
+| Unit tests | 218 | `npm test` |
+| Browser tests | 17 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
+| Coverage | 97.0% lines, 89.2% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |
 | Lint | 0 | `npm run lint` |
 | Vulnerabilities in shipped deps | 0 | `npm audit --omit=dev` |

@@ -51,156 +51,240 @@ export function displayLabel(labels: Record<string, string>, value: string): str
 /** 배점: 정중도 40 / 간접성 30 / 에티켓 30 */
 const METRIC_MAX = { politeness: 40, indirectness: 30, etiquette: 30 } as const;
 
+/**
+ * 받은 메시지를 읽는지, 내가 보낼 메시지를 다듬는지. 화면 배치만 바꾸고 서버에는 보내지 않는다.
+ * 이력처럼 어느 쪽인지 모르면 넘기지 않는다(전부 펼쳐 보인다).
+ */
+export type MessageDirection = "received" | "sent";
+
 export default function ResultView({
   result,
   sample = false,
+  direction,
 }: {
   result: NuanceResponse;
   /** 예시 데이터 표시 */
   sample?: boolean;
+  direction?: MessageDirection;
 }) {
   const risk = RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE;
+  const sent = direction === "sent";
+  const received = direction === "received";
+  const honne = result.sentiment?.honne;
+
+  const badges = (
+    <div className="flex items-center gap-2">
+      {sample && (
+        <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1
+                         text-xs font-medium text-amber-800 dark:text-amber-200">
+          샘플
+        </span>
+      )}
+      {result.category && (
+        <span className="rounded-full border border-black/10 px-3 py-1 text-xs dark:border-white/15">
+          {CATEGORY_LABELS[result.category] ?? result.category}
+        </span>
+      )}
+      <span className={`rounded-full border px-3 py-1 text-xs font-medium ${risk.className}`}>
+        리스크 {risk.label}
+      </span>
+    </div>
+  );
+
+  const score = (
+    <div>
+      {/* 위험도가 아니라 표현이 얼마나 정중한지다. 돌려 말할수록 오르므로 이름을 붙여 둔다 */}
+      <div className="mb-1 text-xs font-medium opacity-60">표현의 정중함</div>
+      <div className="flex items-baseline gap-3">
+        <span className="text-5xl font-semibold tabular-nums">{result.totalScore ?? 0}</span>
+        <span className="text-lg opacity-40">/ 100</span>
+      </div>
+    </div>
+  );
+
+  const metrics = (
+    <>
+      <div className="mt-8 space-y-3">
+        <MetricBar label="정중도 (敬語)" value={result.metrics?.politeness ?? 0} max={METRIC_MAX.politeness} />
+        <MetricBar label="간접성 (曖昧語)" value={result.metrics?.indirectness ?? 0} max={METRIC_MAX.indirectness} />
+        <MetricBar label="에티켓 (쿠션어)" value={result.metrics?.etiquette ?? 0} max={METRIC_MAX.etiquette} />
+      </div>
+
+      {result.scoreAdjustments && result.scoreAdjustments.length > 0 && (
+        <ScoreAdjustments adjustments={result.scoreAdjustments} />
+      )}
+
+      {result.evaluation?.summary && (
+        <p className="mt-6 border-t border-black/10 pt-4 text-sm leading-relaxed dark:border-white/15">
+          {result.evaluation.summary}
+        </p>
+      )}
+    </>
+  );
+
+  // 보낼 글이면 本音은 '상대에게 이렇게 읽힌다'이고, 권장 행동(받은 쪽이 할 일)은 맞지 않는다
+  const honneBlock = honne && (
+    <div className="space-y-4">
+      <h2 className="text-sm font-semibold">本音 / 建前</h2>
+      <HonneBlock
+        label={sent ? "本音 — 상대에게 이렇게 읽힐 수 있어요" : "本音 — 이렇게 읽힐 수 있어요"}
+        body={honne.trueIntent}
+        lead
+      />
+      <p className="pl-4 text-xs leading-relaxed opacity-60">
+        진짜 뜻은 쓴 사람만 압니다. 이 표현이 보통 이렇게 읽힌다는 뜻입니다.
+      </p>
+      <HonneBlock label="建前 — 표면적 의미" body={honne.tatemae} />
+      {!sent && honne.actionItem && (
+        <p className="rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5">
+          <span className="font-medium">권장 행동 </span>
+          {honne.actionItem}
+        </p>
+      )}
+    </div>
+  );
+
+  const redFlags = result.riskAnalysis?.redFlags ?? [];
+  // 대응 전략은 받은 글에 어떻게 답할지다. 보낼 글에는 빼고 걸리는 점만 남긴다
+  const coping = sent ? undefined : result.riskAnalysis?.copingStrategy;
+  const riskSection = (redFlags.length > 0 || coping) && (
+    <section className={SECTION}>
+      <h2 className="mb-4 text-sm font-semibold">리스크 분석</h2>
+      {redFlags.length > 0 && (
+        <ul className="mb-4 space-y-1.5">
+          {redFlags.map((flag) => (
+            <li key={flag} className="flex gap-2 text-sm">
+              <span aria-hidden className="opacity-40">•</span>
+              <span>{flag}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {coping && <p className="text-sm leading-relaxed opacity-80">{coping}</p>}
+    </section>
+  );
+
+  const repliesSection = !sent && result.smartReplies && result.smartReplies.length > 0 && (
+    <section className={SECTION}>
+      <h2 className="mb-1 text-sm font-semibold">추천 답장</h2>
+      {/* 모델은 원문에 없는 사정이나 제안을 지어낼 수 있다. 날짜·기한만 따로 강조된다 */}
+      <p className="mb-4 text-xs leading-relaxed opacity-70">
+        답장은 예시입니다. 사정과 제안이 실제와 맞는지 확인하세요.
+      </p>
+      <div className="space-y-4">
+        {result.smartReplies.map((reply, index) => (
+          <SmartReplyCard key={`${reply.scenario}-${index}`} reply={reply} />
+        ))}
+      </div>
+    </section>
+  );
+
+  const suggestionsSection = result.suggestions && result.suggestions.length > 0 && (
+    <section className={SECTION}>
+      <h2 className="mb-4 text-sm font-semibold">개선된 표현</h2>
+      <ul className="space-y-3">
+        {result.suggestions.map((suggestion, index) => (
+          <li key={`${suggestion.text}-${index}`} className="flex flex-wrap items-baseline gap-2">
+            {suggestion.level && (
+              // 모르는 값이 오면 원문 그대로. 대문자로 바꾸지 않는다
+              <span className="rounded border border-black/10 px-1.5 py-0.5 text-xs opacity-60 dark:border-white/15">
+                {displayLabel(SUGGESTION_LEVEL_LABELS, suggestion.level)}
+              </span>
+            )}
+            <span lang="ja" className="text-sm">
+              <MarkedText text={suggestion.text} marks={suggestion.unsourced} />
+            </span>
+            <UnsourcedNote details={suggestion.unsourced} className="basis-full" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  const feedbackSection = result.feedback && (result.feedback.issues?.length || result.feedback.cultural_nuance) && (
+    <section className={SECTION}>
+      <h2 className="mb-4 text-sm font-semibold">피드백</h2>
+      {result.feedback.issues && result.feedback.issues.length > 0 && (
+        <ul className="mb-4 space-y-1.5">
+          {result.feedback.issues.map((issue) => (
+            <li key={issue} className="flex gap-2 text-sm">
+              <span aria-hidden className="opacity-40">•</span>
+              <span>{issue}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {result.feedback.cultural_nuance && (
+        <p className="text-sm leading-relaxed opacity-80">{result.feedback.cultural_nuance}</p>
+      )}
+    </section>
+  );
+
+  const readingNote = <ReadingNote reading={result.riskAnalysis?.reading} shown={result.riskAnalysis?.riskLevel} />;
+
+  if (received) {
+    // 받은 글: 위험도와 本音, 답장이 먼저. 상대 글의 점수와 고쳐 쓰기는 접어 둔다
+    return (
+      <div className="result-enter space-y-6">
+        <section className="rounded-2xl border border-black/10 p-6 sm:p-8 dark:border-white/15">
+          <div className="flex flex-wrap items-center justify-end gap-4">{badges}</div>
+          {readingNote}
+          {honneBlock && <div className="mt-8">{honneBlock}</div>}
+        </section>
+        {riskSection}
+        {repliesSection}
+        <details className={SECTION}>
+          <summary className="cursor-pointer text-sm font-semibold">
+            표현 점수와 개선 표현 <span className="font-normal tabular-nums opacity-60">({result.totalScore ?? 0} / 100)</span>
+          </summary>
+          <div className="mt-6 space-y-6">
+            <div>
+              {score}
+              {metrics}
+            </div>
+            {suggestionsSection}
+            {feedbackSection}
+          </div>
+        </details>
+      </div>
+    );
+  }
+
+  if (sent) {
+    // 보낼 글: 점수와 고쳐 쓰기가 먼저. 本音은 상대에게 어떻게 읽히는지로 보이고, 답장은 없다
+    return (
+      <div className="result-enter space-y-6">
+        <section className="rounded-2xl border border-black/10 p-6 sm:p-8 dark:border-white/15">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            {score}
+            {badges}
+          </div>
+          {readingNote}
+          {metrics}
+        </section>
+        {suggestionsSection}
+        {feedbackSection}
+        {honneBlock && <section className={SECTION}>{honneBlock}</section>}
+        {riskSection}
+      </div>
+    );
+  }
 
   return (
     <div className="result-enter space-y-6">
       <section className="rounded-2xl border border-black/10 p-6 sm:p-8 dark:border-white/15">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            {/* 위험도가 아니라 표현이 얼마나 정중한지다. 돌려 말할수록 오르므로 이름을 붙여 둔다 */}
-            <div className="mb-1 text-xs font-medium opacity-60">표현의 정중함</div>
-            <div className="flex items-baseline gap-3">
-              <span className="text-5xl font-semibold tabular-nums">{result.totalScore ?? 0}</span>
-              <span className="text-lg opacity-40">/ 100</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {sample && (
-              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1
-                               text-xs font-medium text-amber-800 dark:text-amber-200">
-                샘플
-              </span>
-            )}
-            {result.category && (
-              <span className="rounded-full border border-black/10 px-3 py-1 text-xs dark:border-white/15">
-                {CATEGORY_LABELS[result.category] ?? result.category}
-              </span>
-            )}
-            <span className={`rounded-full border px-3 py-1 text-xs font-medium ${risk.className}`}>
-              리스크 {risk.label}
-            </span>
-          </div>
+          {score}
+          {badges}
         </div>
-
-        <ReadingNote reading={result.riskAnalysis?.reading} shown={result.riskAnalysis?.riskLevel} />
-
-        {result.sentiment?.honne && (
-          <div className="mt-8 space-y-4">
-            <h2 className="text-sm font-semibold">本音 / 建前</h2>
-            <HonneBlock label="本音 — 이렇게 읽힐 수 있어요" body={result.sentiment.honne.trueIntent} lead />
-            <p className="pl-4 text-xs leading-relaxed opacity-60">
-              진짜 뜻은 쓴 사람만 압니다. 이 표현이 보통 이렇게 읽힌다는 뜻입니다.
-            </p>
-            <HonneBlock label="建前 — 표면적 의미" body={result.sentiment.honne.tatemae} />
-            {result.sentiment.honne.actionItem && (
-              <p className="rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5">
-                <span className="font-medium">권장 행동 </span>
-                {result.sentiment.honne.actionItem}
-              </p>
-            )}
-          </div>
-        )}
-
-        <div className="mt-8 space-y-3">
-          <MetricBar label="정중도 (敬語)" value={result.metrics?.politeness ?? 0} max={METRIC_MAX.politeness} />
-          <MetricBar label="간접성 (曖昧語)" value={result.metrics?.indirectness ?? 0} max={METRIC_MAX.indirectness} />
-          <MetricBar label="에티켓 (쿠션어)" value={result.metrics?.etiquette ?? 0} max={METRIC_MAX.etiquette} />
-        </div>
-
-        {result.scoreAdjustments && result.scoreAdjustments.length > 0 && (
-          <ScoreAdjustments adjustments={result.scoreAdjustments} />
-        )}
-
-        {result.evaluation?.summary && (
-          <p className="mt-6 border-t border-black/10 pt-4 text-sm leading-relaxed dark:border-white/15">
-            {result.evaluation.summary}
-          </p>
-        )}
+        {readingNote}
+        {honneBlock && <div className="mt-8">{honneBlock}</div>}
+        {metrics}
       </section>
-
-      {(result.riskAnalysis?.redFlags?.length || result.riskAnalysis?.copingStrategy) && (
-        <section className={SECTION}>
-          <h2 className="mb-4 text-sm font-semibold">리스크 분석</h2>
-          {result.riskAnalysis.redFlags && result.riskAnalysis.redFlags.length > 0 && (
-            <ul className="mb-4 space-y-1.5">
-              {result.riskAnalysis.redFlags.map((flag) => (
-                <li key={flag} className="flex gap-2 text-sm">
-                  <span aria-hidden className="opacity-40">•</span>
-                  <span>{flag}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {result.riskAnalysis.copingStrategy && (
-            <p className="text-sm leading-relaxed opacity-80">{result.riskAnalysis.copingStrategy}</p>
-          )}
-        </section>
-      )}
-
-      {result.smartReplies && result.smartReplies.length > 0 && (
-        <section className={SECTION}>
-          <h2 className="mb-1 text-sm font-semibold">추천 답장</h2>
-          {/* 모델은 원문에 없는 사정이나 제안을 지어낼 수 있다. 날짜·기한만 따로 강조된다 */}
-          <p className="mb-4 text-xs leading-relaxed opacity-70">
-            답장은 예시입니다. 사정과 제안이 실제와 맞는지 확인하세요.
-          </p>
-          <div className="space-y-4">
-            {result.smartReplies.map((reply, index) => (
-              <SmartReplyCard key={`${reply.scenario}-${index}`} reply={reply} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {result.suggestions && result.suggestions.length > 0 && (
-        <section className={SECTION}>
-          <h2 className="mb-4 text-sm font-semibold">개선된 표현</h2>
-          <ul className="space-y-3">
-            {result.suggestions.map((suggestion, index) => (
-              <li key={`${suggestion.text}-${index}`} className="flex flex-wrap items-baseline gap-2">
-                {suggestion.level && (
-                  // 모르는 값이 오면 원문 그대로. 대문자로 바꾸지 않는다
-                  <span className="rounded border border-black/10 px-1.5 py-0.5 text-xs opacity-60 dark:border-white/15">
-                    {displayLabel(SUGGESTION_LEVEL_LABELS, suggestion.level)}
-                  </span>
-                )}
-                <span lang="ja" className="text-sm">
-                  <MarkedText text={suggestion.text} marks={suggestion.unsourced} />
-                </span>
-                <UnsourcedNote details={suggestion.unsourced} className="basis-full" />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {result.feedback && (result.feedback.issues?.length || result.feedback.cultural_nuance) && (
-        <section className={SECTION}>
-          <h2 className="mb-4 text-sm font-semibold">피드백</h2>
-          {result.feedback.issues && result.feedback.issues.length > 0 && (
-            <ul className="mb-4 space-y-1.5">
-              {result.feedback.issues.map((issue) => (
-                <li key={issue} className="flex gap-2 text-sm">
-                  <span aria-hidden className="opacity-40">•</span>
-                  <span>{issue}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {result.feedback.cultural_nuance && (
-            <p className="text-sm leading-relaxed opacity-80">{result.feedback.cultural_nuance}</p>
-          )}
-        </section>
-      )}
+      {riskSection}
+      {repliesSection}
+      {suggestionsSection}
+      {feedbackSection}
     </div>
   );
 }
