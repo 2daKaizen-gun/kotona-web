@@ -81,6 +81,40 @@ describe("HistoryList", () => {
     expect(await screen.findByText("76")).toBeInTheDocument();
   });
 
+  describe("분석할 때 고른 방향대로 보여 준다", () => {
+    const detailOf = (direction?: "RECEIVED" | "SENT") => ({ ...DEMO_HISTORY[0], direction });
+
+    async function openFirstRow() {
+      render(<HistoryList />);
+      await userEvent.click(await screen.findByText(DEMO_HISTORY_SUMMARIES[0].userInput!));
+      await screen.findByText("76");
+    }
+
+    it("보낼 메시지였으면 답장을 빼고 점수를 펼쳐 둔다", async () => {
+      routeFetch({ detail: detailOf("SENT") });
+      await openFirstRow();
+
+      expect(screen.queryByRole("heading", { name: "추천 답장" })).not.toBeInTheDocument();
+      expect(screen.getByText(/상대에게 이렇게 읽힐 수 있어요/)).toBeInTheDocument();
+    });
+
+    it("받은 메시지였으면 점수와 개선 표현을 접어 둔다", async () => {
+      routeFetch({ detail: detailOf("RECEIVED") });
+      await openFirstRow();
+
+      expect(screen.getByRole("heading", { name: "추천 답장" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "개선된 표현" }).closest("details")).not.toBeNull();
+    });
+
+    it("방향이 없는 옛 이력은 전부 펼쳐 보여 준다", async () => {
+      routeFetch({ detail: detailOf(undefined) });
+      await openFirstRow();
+
+      expect(screen.getByRole("heading", { name: "추천 답장" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "개선된 표현" }).closest("details")).toBeNull();
+    });
+  });
+
   it("접었다 다시 펴도 상세를 다시 부르지 않는다", async () => {
     routeFetch();
     render(<HistoryList />);

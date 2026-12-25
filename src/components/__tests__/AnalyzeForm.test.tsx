@@ -100,20 +100,22 @@ describe("AnalyzeForm", () => {
     expect(body.text).toBe("検討します");
   });
 
-  it("기본은 받은 메시지이고, 고른 쪽은 서버에 보내지 않는다", async () => {
-    // 화면 배치만 바뀐다. 백엔드 분석은 어느 쪽이든 같다
+  it("기본은 받은 메시지이고, 고른 쪽을 함께 보낸다", async () => {
+    // 분석은 어느 쪽이든 같다. 이력에 남아서 나중에 같은 배치로 보여 준다
     respondWith(result);
     render(<AnalyzeForm />);
 
     expect(screen.getByRole("radio", { name: /받은 메시지/ })).toBeChecked();
     await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
+    await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
     await userEvent.click(screen.getByText("내가 보낼 메시지"));
     expect(screen.getByRole("radio", { name: /내가 보낼 메시지/ })).toBeChecked();
     await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-    await waitFor(() => expect(fetch).toHaveBeenCalled());
-    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
-    expect(Object.keys(body).sort()).toEqual(["relationshipType", "text"]);
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    const bodies = vi.mocked(fetch).mock.calls.map((call) => JSON.parse(call[1]!.body as string));
+    expect(bodies.map((body) => body.direction)).toEqual(["RECEIVED", "SENT"]);
+    expect(Object.keys(bodies[0]).sort()).toEqual(["direction", "relationshipType", "text"]);
   });
 
   it("결과가 나온 뒤 바꾸면 다시 분석하지 않고 배치만 바꾼다", async () => {

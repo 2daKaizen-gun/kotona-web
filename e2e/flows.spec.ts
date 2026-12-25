@@ -170,7 +170,22 @@ test.describe("이력", () => {
     await page.getByText("ご提案の件、社内で検討させていただきます。").click();
     await detail;
 
-    await expect(page.getByText("76", { exact: true })).toBeVisible();
+    // 받은 메시지로 분석한 이력이라 점수는 접힌 칸 제목에 있다
+    await expect(page.getByText(/표현 점수와 개선 표현 \(76 \/ 100\)/)).toBeVisible();
+  });
+
+  test("분석할 때 고른 방향대로 펼친다: 보낼 메시지는 답장 없이, 방향이 없는 옛 이력은 전부", async ({ page }) => {
+    await page.goto("/history");
+
+    const sent = page.getByRole("listitem").filter({ hasText: "よろしく" });
+    await sent.getByText("よろしく", { exact: true }).click();
+    await expect(sent.getByText(/상대에게 이렇게 읽힐 수 있어요/)).toBeVisible();
+    await expect(sent.getByRole("heading", { name: "추천 답장" })).toHaveCount(0);
+
+    const old = page.getByRole("listitem").filter({ hasText: "お手数ですが、ご確認いただけますでしょうか。" });
+    await old.getByText("お手数ですが、ご確認いただけますでしょうか。", { exact: true }).click();
+    await expect(old.getByRole("heading", { name: "추천 답장" })).toBeVisible();
+    await expect(old.getByRole("heading", { name: "개선된 표현" })).toBeVisible();
   });
 
   test("예시 모드에서는 삭제를 거절하고 이유를 말한다", async ({ page }) => {

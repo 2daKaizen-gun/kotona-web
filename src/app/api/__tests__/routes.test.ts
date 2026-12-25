@@ -96,6 +96,26 @@ describe("POST /api/analyze", () => {
     expect(JSON.parse(lastCall().init.body as string).relationshipType).toBe("INTERNAL");
   });
 
+  it("받은 메시지인지 보낼 메시지인지 함께 넘긴다", async () => {
+    // 이력이 같은 배치로 보이도록 백엔드가 저장한다
+    const { POST } = await import("@/app/api/analyze/route");
+    backendAnswers({ totalScore: 73 });
+
+    await POST(post("http://x/api/analyze", { text: "ご確認", direction: "SENT" }));
+
+    expect(JSON.parse(lastCall().init.body as string).direction).toBe("SENT");
+  });
+
+  it("모르는 방향은 백엔드까지 가지 않고 거절한다", async () => {
+    const { POST } = await import("@/app/api/analyze/route");
+
+    const response = await POST(post("http://x/api/analyze", { text: "ご確認", direction: "OUTBOX" }));
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toContain("RECEIVED");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("모르는 관계는 백엔드까지 가지 않고 거절한다", async () => {
     // 모르는 값을 INTERNAL 로 바꿔 보내지 않는다
     const { POST } = await import("@/app/api/analyze/route");

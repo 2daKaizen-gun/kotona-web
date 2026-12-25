@@ -41,15 +41,13 @@ Node 24 is pinned in `.nvmrc`.
 
 Deleting a phrase is permanent, including the default ones.
 
-The choice between 받은 메시지 (received, the default) and 내가 보낼 메시지 (to send) only changes the layout. It is not sent to the backend, and changing it after a result re-orders that result without a new analysis.
+The choice between 받은 메시지 (received, the default) and 내가 보낼 메시지 (to send) changes the layout, not the analysis: the backend stores it with the history row but does not pass it to the model. Changing it after a result re-orders that result without a new analysis; the history keeps the choice made when analysing. `/history` lays a result out the same way, and rows from before the choice existed show everything.
 
 | | Received | To send |
 |---|---|---|
 | First | Risk grade, 本音 / 建前, suggested action | Score, metrics, improved wording, feedback |
 | Then | Risk analysis, smart replies | 本音 as 상대에게 이렇게 읽힐 수 있어요 (how the other side may read it), red flags |
 | Folded or left out | Score, improved wording and feedback, in a closed 표현 점수와 개선 표현 section | Smart replies, the coping strategy and the suggested action (they are for answering a message) |
-
-The history page does not know which it was, so it shows everything, as before.
 
 The result card says what each part is, because a reader takes it at its word:
 
@@ -120,9 +118,9 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 218 | `npm test` |
-| Browser tests | 17 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
-| Coverage | 97.0% lines, 89.2% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
+| Unit tests | 224 | `npm test` |
+| Browser tests | 18 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
+| Coverage | 97.0% lines, 89.4% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |
 | Lint | 0 | `npm run lint` |
 | Vulnerabilities in shipped deps | 0 | `npm audit --omit=dev` |

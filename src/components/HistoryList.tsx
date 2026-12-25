@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import type { AnalysisHistorySummary, HistoryPage, NuanceResponse } from "@/lib/backend";
 import { appendUnique } from "@/lib/append-unique";
+import { isMessageDirection, type MessageDirection } from "@/lib/message-direction";
 import { errorMessage, readJson } from "@/lib/read-json";
 import ResultView, { CATEGORY_LABELS, RISK_STYLES } from "./ResultView";
 
@@ -158,6 +159,8 @@ function HistoryItem({
 
   // 분석 결과는 펼칠 때 따로 가져온다
   const [detail, setDetail] = useState<NuanceResponse | null>(null);
+  // 분석할 때 고른 방향. 그때와 같은 배치로 보여 준다. 없으면(옛 이력) 전부 펼친다.
+  const [direction, setDirection] = useState<MessageDirection | undefined>(undefined);
   const [detailState, setDetailState] = useState<"idle" | "loading" | "failed">("idle");
 
   const risk = item.riskLevel ? RISK_STYLES[item.riskLevel] : undefined;
@@ -179,6 +182,7 @@ function HistoryItem({
       if (!response.ok) throw new Error(data.error);
 
       const parsed = parseResult(data.fullAnalysisJson);
+      setDirection(isMessageDirection(data.direction) ? data.direction : undefined);
       setDetail(parsed);
       setDetailState(parsed ? "idle" : "failed");
     } catch {
@@ -254,7 +258,7 @@ function HistoryItem({
       {open && (
         <div className="border-t border-black/10 p-4 dark:border-white/15">
           {detail ? (
-            <ResultView result={detail} />
+            <ResultView result={detail} direction={direction} />
           ) : detailState === "loading" ? (
             <p className="text-sm opacity-50">분석 결과를 불러오는 중…</p>
           ) : (
