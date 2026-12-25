@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { NuanceResponse, RelationshipType } from "@/lib/backend";
 import { ANALYZE_TEXT_MAX } from "@/lib/limits";
 import { errorMessage, readJson } from "@/lib/read-json";
-import ResultView, { RISK_STYLES } from "./ResultView";
+import ResultView, { RISK_STYLES, type MessageDirection } from "./ResultView";
 import ProgressIndicator from "./ProgressIndicator";
 
 const RELATIONSHIPS: { value: RelationshipType; label: string; hint: string }[] = [
@@ -12,6 +12,17 @@ const RELATIONSHIPS: { value: RelationshipType; label: string; hint: string }[] 
   { value: "EXTERNAL", label: "사외 / 고객사", hint: "리스크 판정이 1.2배 엄격해집니다" },
   { value: "INTERVIEW", label: "면접", hint: "리스크 판정이 1.5배 엄격해집니다" },
 ];
+
+/** 화면 배치만 바꾼다. 서버에는 보내지 않는다. */
+const DIRECTIONS: { value: MessageDirection; label: string; hint: string }[] = [
+  { value: "received", label: "받은 메시지", hint: "상대 뜻과 답장을 먼저 봅니다" },
+  { value: "sent", label: "내가 보낼 메시지", hint: "점수와 고친 표현을 먼저 봅니다" },
+];
+
+const CHOICE =
+  "cursor-pointer rounded-lg border px-4 py-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-black/25 dark:has-[:focus-visible]:ring-white/35";
+const CHOICE_ON = "border-black/60 bg-black/[0.03] dark:border-white/60 dark:bg-white/10";
+const CHOICE_OFF = "border-black/10 hover:border-black/30 dark:border-white/15 dark:hover:border-white/30";
 
 const SAMPLES = [
   "ご提案の件、社内で検討させていただきます。",
@@ -22,6 +33,7 @@ const SAMPLES = [
 export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
   const [text, setText] = useState("");
   const [relationshipType, setRelationshipType] = useState<RelationshipType>("INTERNAL");
+  const [direction, setDirection] = useState<MessageDirection>("received");
   const [result, setResult] = useState<NuanceResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -138,17 +150,32 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
         </div>
 
         <fieldset>
+          <legend className="mb-2 text-sm font-medium">이 메시지는</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {DIRECTIONS.map((option) => (
+              <label key={option.value} className={`${CHOICE} ${direction === option.value ? CHOICE_ON : CHOICE_OFF}`}>
+                <input
+                  type="radio"
+                  name="direction"
+                  value={option.value}
+                  checked={direction === option.value}
+                  onChange={() => setDirection(option.value)}
+                  className="sr-only"
+                />
+                <div className="text-sm font-medium">{option.label}</div>
+                <div className="mt-0.5 text-xs opacity-60">{option.hint}</div>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend className="mb-2 text-sm font-medium">상대와의 관계</legend>
           <div className="grid gap-2 sm:grid-cols-3">
             {RELATIONSHIPS.map((option) => (
               <label
                 key={option.value}
-                className={`cursor-pointer rounded-lg border px-4 py-3 transition
-                            has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-black/25 dark:has-[:focus-visible]:ring-white/35 ${
-                  relationshipType === option.value
-                    ? "border-black/60 bg-black/[0.03] dark:border-white/60 dark:bg-white/10"
-                    : "border-black/10 hover:border-black/30 dark:border-white/15 dark:hover:border-white/30"
-                }`}
+                className={`${CHOICE} ${relationshipType === option.value ? CHOICE_ON : CHOICE_OFF}`}
               >
                 <input
                   type="radio"
@@ -164,6 +191,13 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
             ))}
           </div>
         </fieldset>
+
+        {/* 예시 모드는 아무 데도 보내지 않는다. 실제 모드에서는 원문이 이력에 남고 모델 회사로 간다 */}
+        {!demo && (
+          <p className="text-xs leading-relaxed opacity-60">
+            입력한 글은 분석 이력에 저장되고, 분석을 위해 Google Gemini로 전송됩니다.
+          </p>
+        )}
 
         <button
           type="submit"
@@ -191,13 +225,13 @@ export default function AnalyzeForm({ demo = false }: { demo?: boolean }) {
         {/* 결과는 20~30초 뒤에 나타나므로 화면낭독기에 끝났다는 것만 알린다 */}
         <p aria-live="polite" className="sr-only">
           {result
-            ? `분석이 끝났습니다. 총점 ${result.totalScore ?? 0}점, 리스크 등급 ${
+            ? `분석이 끝났습니다. 표현의 정중함 ${result.totalScore ?? 0}점, 리스크 등급 ${
                 (RISK_STYLES[result.riskAnalysis?.riskLevel ?? "SAFE"] ?? RISK_STYLES.SAFE).label
               }.`
             : ""}
         </p>
 
-        {result && <ResultView result={result} sample={demo} />}
+        {result && <ResultView result={result} sample={demo} direction={direction} />}
 
         {/* 넓은 화면에서 결과 전에 오른쪽 칸이 비어 보이지 않게 */}
         {!result && !loading && !error && (

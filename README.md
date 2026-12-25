@@ -6,7 +6,7 @@ Next.js 16 (App Router) · TypeScript 6 · Tailwind CSS 4
 
 Live: https://kotona-web.vercel.app/ — runs in [demo mode](#demo-mode) because the backend is not hosted. Results there are recorded samples, and every page says so.
 
-![The analyze page at 1440px in demo mode: the form on the left, the score, 本音 / 建前 and metrics on the right](docs/analyze-wide.png)
+![The analyze page at 1440px in demo mode, reading a received message: the form on the left, the risk grade, 本音 / 建前 and the suggested action on the right](docs/analyze-wide.png)
 
 ## Getting started
 
@@ -35,11 +35,29 @@ Node 24 is pinned in `.nvmrc`.
 
 | Path | What it does |
 |---|---|
-| `/` | Analyze a sentence: score, risk, 本音 / 建前, smart replies. At 1280px and wider the form stays on the left (sticky) and the result fills the right column |
+| `/` | Analyze a sentence: score, risk, 本音 / 建前, smart replies. The form asks whether the message was received or is being sent, and orders the result for that (see below). At 1280px and wider the form stays on the left (sticky) and the result fills the right column |
 | `/history` | Past analyses, newest first, 20 at a time. Expanding a row fetches its stored result. Delete needs a second click |
 | `/phrases` | Business phrase dictionary. Add, edit, delete. The situation filter is kept in the URL (`?situation=EMAIL`) |
 
 Deleting a phrase is permanent, including the default ones.
+
+The choice between 받은 메시지 (received, the default) and 내가 보낼 메시지 (to send) only changes the layout. It is not sent to the backend, and changing it after a result re-orders that result without a new analysis.
+
+| | Received | To send |
+|---|---|---|
+| First | Risk grade, 本音 / 建前, suggested action | Score, metrics, improved wording, feedback |
+| Then | Risk analysis, smart replies | 本音 as 상대에게 이렇게 읽힐 수 있어요 (how the other side may read it), red flags |
+| Folded or left out | Score, improved wording and feedback, in a closed 표현 점수와 개선 표현 section | Smart replies, the coping strategy and the suggested action (they are for answering a message) |
+
+The history page does not know which it was, so it shows everything, as before.
+
+The result card says what each part is, because a reader takes it at its word:
+
+- The score is labelled 표현의 정중함 (how polite the wording is). It is not a risk score: a vaguer refusal scores higher on indirectness.
+- 本音 is labelled 이렇게 읽힐 수 있어요 (how it can read), with 진짜 뜻은 쓴 사람만 압니다 (only the writer knows what they meant) under it.
+- When the rules graded more severely than the model, the uncertain-reading note says the 本音 and coping strategy below were written for the model's lower grade. When the backend could not read the model's grade (`reading.model` is `UNKNOWN`), the note says so and names the rules' grade instead of calling the AI's reading safe.
+- Smart replies carry 답장은 예시입니다. 사정과 제안이 실제와 맞는지 확인하세요 (the replies are examples; check that the reasons and offers are true).
+- Outside demo mode, a line under the form says the text is saved in the history and sent to Google Gemini.
 
 ## Architecture
 
@@ -102,9 +120,9 @@ Reviewed against Vercel's Web Interface Guidelines (#66).
 
 | What | Result | Command |
 |---|---|---|
-| Unit tests | 206 | `npm test` |
-| Browser tests | 16 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
-| Coverage | 96% lines, 88% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
+| Unit tests | 218 | `npm test` |
+| Browser tests | 17 (Chromium) | `npm run test:e2e` (production build in demo mode on :3100) |
+| Coverage | 97.0% lines, 89.2% branches | `npm run test:coverage` (floors in `vitest.config.mts`) |
 | Type errors | 0 | `npm run typecheck` (`next typegen && tsc --noEmit`) |
 | Lint | 0 | `npm run lint` |
 | Vulnerabilities in shipped deps | 0 | `npm audit --omit=dev` |

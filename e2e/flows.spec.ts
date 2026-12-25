@@ -53,13 +53,35 @@ test.describe("분석", () => {
     await page.getByText("사외 / 고객사").click();
     await page.getByRole("button", { name: "분석하기" }).click();
 
-    await expect(page.getByText("76", { exact: true })).toBeVisible();
+    // 기본은 받은 메시지: 위험도·本音·답장이 보이고, 상대 글의 점수와 개선 표현은 접혀 있다
     await expect(page.getByText("리스크 주의")).toBeVisible();
     await expect(page.getByRole("heading", { name: "本音 / 建前" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "추천 답장" })).toBeVisible();
+    await expect(page.getByText("답장은 예시입니다. 사정과 제안이 실제와 맞는지 확인하세요.")).toBeVisible();
+    await expect(page.getByText("76", { exact: true })).toBeHidden();
+
+    await page.getByText("표현 점수와 개선 표현").click();
+    await expect(page.getByText("76", { exact: true })).toBeVisible();
     // 모델이 지어낸 기한은 강조되고 확인하라는 안내가 붙는다 (#145)
     await expect(page.locator("mark", { hasText: "来週中" })).toBeVisible();
     await expect(page.getByText(/원문에 없는 날짜·기한이 있습니다/)).toBeVisible();
+  });
+
+  test("내가 보낼 메시지를 고르면 점수와 개선 표현이 먼저 나오고 답장은 없다", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /ご提案の件/ }).click();
+    await page.getByText("내가 보낼 메시지").click();
+    await page.getByRole("button", { name: "분석하기" }).click();
+
+    await expect(page.getByText("76", { exact: true })).toBeVisible();
+    await expect(page.getByText("표현의 정중함", { exact: true })).toBeVisible();
+    await expect(page.locator("mark", { hasText: "来週中" })).toBeVisible();
+    await expect(page.getByText(/상대에게 이렇게 읽힐 수 있어요/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "추천 답장" })).toHaveCount(0);
+
+    // 결과가 나온 뒤 바꾸면 다시 분석하지 않고 배치만 바뀐다
+    await page.getByText("받은 메시지", { exact: true }).click();
+    await expect(page.getByRole("heading", { name: "추천 답장" })).toBeVisible();
   });
 
   test("결과 카드에 샘플이라고 적혀 있다", async ({ page }) => {
@@ -77,6 +99,7 @@ test.describe("분석", () => {
     await page.goto("/");
     const input = page.getByLabel("분석할 일본어 문장");
     const analyse = page.getByRole("button", { name: "분석하기" });
+    await page.getByText("내가 보낼 메시지").click();
 
     await input.fill("よろしく");
     await analyse.click();
@@ -91,6 +114,7 @@ test.describe("분석", () => {
     await page.goto("/");
     const input = page.getByLabel("분석할 일본어 문장");
     const analyse = page.getByRole("button", { name: "분석하기" });
+    await page.getByText("내가 보낼 메시지").click();
 
     // 조정이 없는 결과에는 내역이 없다
     await input.fill("お手数ですが、ご確認いただけますでしょうか。");

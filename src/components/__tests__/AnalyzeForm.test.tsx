@@ -100,6 +100,37 @@ describe("AnalyzeForm", () => {
     expect(body.text).toBe("検討します");
   });
 
+  it("기본은 받은 메시지이고, 고른 쪽은 서버에 보내지 않는다", async () => {
+    // 화면 배치만 바뀐다. 백엔드 분석은 어느 쪽이든 같다
+    respondWith(result);
+    render(<AnalyzeForm />);
+
+    expect(screen.getByRole("radio", { name: /받은 메시지/ })).toBeChecked();
+    await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
+    await userEvent.click(screen.getByText("내가 보낼 메시지"));
+    expect(screen.getByRole("radio", { name: /내가 보낼 메시지/ })).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
+    expect(Object.keys(body).sort()).toEqual(["relationshipType", "text"]);
+  });
+
+  it("결과가 나온 뒤 바꾸면 다시 분석하지 않고 배치만 바꾼다", async () => {
+    respondWith(result);
+    render(<AnalyzeForm />);
+
+    await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
+    await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
+    expect(await screen.findByRole("heading", { name: "추천 답장" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByText("내가 보낼 메시지"));
+
+    expect(screen.queryByRole("heading", { name: "추천 답장" })).not.toBeInTheDocument();
+    expect(screen.getByText(/상대에게 이렇게 읽힐 수 있어요/)).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("결과가 오면 점수를 보여 준다", async () => {
     respondWith(result);
     render(<AnalyzeForm />);
@@ -118,7 +149,19 @@ describe("AnalyzeForm", () => {
     await userEvent.type(screen.getByLabelText("분석할 일본어 문장"), "検討します");
     await userEvent.click(screen.getByRole("button", { name: "분석하기" }));
 
-    expect(await screen.findByText(/^분석이 끝났습니다\. 총점 76점, 리스크/)).toHaveAttribute("aria-live", "polite");
+    expect(await screen.findByText(/^분석이 끝났습니다\. 표현의 정중함 76점, 리스크/)).toHaveAttribute("aria-live", "polite");
+  });
+
+  it("입력한 글이 저장되고 Gemini로 전송된다고 입력란 가까이에 알린다", () => {
+    render(<AnalyzeForm />);
+
+    expect(screen.getByText(/입력한 글은 분석 이력에 저장되고, 분석을 위해 Google Gemini로 전송됩니다/)).toBeInTheDocument();
+  });
+
+  it("예시 모드에서는 아무것도 보내지 않으므로 그 안내를 띄우지 않는다", () => {
+    render(<AnalyzeForm demo />);
+
+    expect(screen.queryByText(/Google Gemini로 전송됩니다/)).not.toBeInTheDocument();
   });
 
   it("백엔드가 준 오류 문구를 그대로 읽힌다", async () => {
